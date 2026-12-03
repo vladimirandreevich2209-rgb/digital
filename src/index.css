@@ -1,0 +1,95 @@
+@import "tailwindcss";
+
+/*
+ * ПОДГОТОВЛЕННЫЙ БЛОК @font-face ПОД ЛОКАЛЬНЫЕ .woff2 ШРИФТЫ (152-ФЗ / ZERO-CDN)
+ * Раскомментируйте после размещения файлов шрифтов в /public/fonts/
+ *
+ * @font-face {
+ *   font-family: 'KonturDisplay';
+ *   src: url('/fonts/Display-Regular.woff2') format('woff2');
+ *   font-weight: 400;
+ *   font-style: normal;
+ *   font-display: swap;
+ * }
+ * @font-face {
+ *   font-family: 'KonturDisplay';
+ *   src: url('/fonts/Display-SemiBold.woff2') format('woff2');
+ *   font-weight: 600;
+ *   font-style: normal;
+ *   font-display: swap;
+ * }
+ * @font-face {
+ *   font-family: 'KonturDisplay';
+ *   src: url('/fonts/Display-Bold.woff2') format('woff2');
+ *   font-weight: 700;
+ *   font-style: normal;
+ *   font-display: swap;
+ * }
+ */
+
+:root {
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+  --bg-canvas: #FAFAFB;
+  --bg-surface: #FFFFFF;
+  --bg-dark: #0B0D12;
+  --ink-primary: #0B0D12;
+  --ink-secondary: #525866;
+  --border-hairline: #E4E7EC;
+  --accent-cobalt: #1D4ED8;
+}
+
+html {
+  font-family: var(--font-sans);
+  scroll-behavior: smooth;
+  color: var(--ink-primary);
+  background-color: var(--bg-canvas);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.heading-tight {
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle architectural grid backdrop for linear precision */
+.architectural-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(11, 13, 18, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(11, 13, 18, 0.035) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+.architectural-grid-dark {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+/* Honeypot trap: completely hidden from humans & screen readers */
+.hp-field {
+  position: absolute;
+  left: -9999px;
+  top: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
