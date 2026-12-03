@@ -1,6 +1,6 @@
 export type CookieConsentStatus = 'accepted' | 'essential' | null;
 
-const CONSENT_STORAGE_KEY = 'kontur_cookie_consent_v1';
+const CONSENT_STORAGE_KEY = 'orientir_cookie_consent_v1';
 const METRIKA_COUNTER_ID = 98765432;
 
 declare global {
@@ -9,7 +9,7 @@ declare global {
       a?: unknown[];
       l?: number;
     };
-    __konturMetrikaInitialized?: boolean;
+    __orientirMetrikaInitialized?: boolean;
   }
 }
 
@@ -60,11 +60,11 @@ export function clearCookieConsent(): void {
  * паразитных сетевых запросов при аудите, при этом очередь window.ym формируется штатно.
  */
 export function initYandexMetrikaDeferred(): void {
-  if (typeof window === 'undefined' || window.__konturMetrikaInitialized) {
+  if (typeof window === 'undefined' || window.__orientirMetrikaInitialized) {
     return;
   }
 
-  window.__konturMetrikaInitialized = true;
+  window.__orientirMetrikaInitialized = true;
 
   const ymQueue = function (...args: unknown[]) {
     (ymQueue.a = ymQueue.a || []).push(args);

@@ -1,108 +1,131 @@
-import React, { useState } from 'react';
-import { HERO_IMAGE_PATH, HERO_KPI_METRICS } from '../data/agencyData';
-import { ArrowRightIcon } from './Icons';
+import { ArrowDownRight, ArrowUpRight, Download } from 'lucide-react';
+import { useState } from 'react';
+import {
+  ORIENTIR_CONTACTS,
+  PDF_PRESENTATION_FILENAME,
+  PDF_PRESENTATION_URL,
+} from '../data/orientirData';
+import { downloadVerifiedPdf } from '../utils/pdfDownload';
+import { HeroCanvas3D } from './HeroCanvas3D';
 
-interface HeroSectionProps {
-  onNavigateToForm: () => void;
-}
+export function HeroSection() {
+  const [pdfState, setPdfState] = useState<'idle' | 'loading' | 'error'>('idle');
 
-export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigateToForm }) => {
-  const [imageError, setImageError] = useState(false);
+  const handleDownloadPdf = async (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (window.location.protocol === 'file:') return;
+    e.preventDefault();
+    if (pdfState === 'loading') return;
+    setPdfState('loading');
+    const result = await downloadVerifiedPdf(PDF_PRESENTATION_URL, PDF_PRESENTATION_FILENAME);
+    if (result === 'error') {
+      setPdfState('error');
+      window.setTimeout(() => setPdfState('idle'), 3000);
+    } else {
+      setPdfState('idle');
+    }
+  };
 
   return (
     <section
       id="top"
-      className="architectural-grid-bg border-b border-[#E4E7EC] bg-[#FAFAFB]"
+      className="grid-obsidian relative overflow-hidden pt-28 pb-12 sm:pt-36 sm:pb-16"
     >
-      <div className="mx-auto max-w-[1280px] px-5 sm:px-8 pt-12 pb-12 lg:pt-16 lg:pb-16">
-        <div className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-12 lg:gap-10">
-          {/* Left column: Value Proposition & Primary CTA */}
-          <div className="flex flex-col justify-between lg:col-span-6">
-            <div>
-              <p className="text-xs font-medium tracking-wide text-[#525866]">
-                B2B-маркетинг · Продуктовая инженерия · Защищённый периметр
-              </p>
+      {/* Subtle static ambient lighting */}
+      <div
+        className="pointer-events-none absolute -top-40 right-[-8%] h-[520px] w-[520px] rounded-full opacity-35"
+        style={{
+          background:
+            'radial-gradient(circle, rgba(37, 99, 235, 0.34) 0%, rgba(14, 165, 233, 0.14) 48%, transparent 74%)',
+        }}
+        aria-hidden="true"
+      />
+      <div
+        className="pointer-events-none absolute -bottom-36 left-[-6%] h-[420px] w-[420px] rounded-full opacity-25"
+        style={{
+          background:
+            'radial-gradient(circle, rgba(20, 184, 166, 0.28) 0%, transparent 72%)',
+        }}
+        aria-hidden="true"
+      />
 
-              <h1 className="heading-tight mt-4 text-[clamp(2.25rem,4vw,3.65rem)] font-bold leading-[1.06] text-[#0B0D12]">
-                Проектируем цифровые системы роста для сложных B2B-рынков
-              </h1>
+      <div className="relative mx-auto max-w-[1320px] px-4 sm:px-8">
+        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+          {/* Left Column: Monumental Editorial Proposition */}
+          <div className="lg:col-span-7">
+            <p className="font-mono-tech text-xs font-medium text-sky-400">
+              Приморский край · Находка и Владивосток · Digital-инженерия
+            </p>
 
-              <p className="mt-6 max-w-xl text-base sm:text-lg leading-relaxed text-[#525866]">
-                Объединяем стратегию длинных сделок, инженерные дизайн-системы и безопасную
-                разработку без зарубежных CDN. Повышаем конверсию в квалифицированные запросы и
-                прозрачно доказываем ROMI в вашей CRM.
-              </p>
-            </div>
+            <h1 className="heading-editorial mt-5 text-[2.35rem] font-extrabold text-white sm:text-[3.5rem] lg:text-[4.25rem]">
+              Создаём быстрые сайты{' '}
+              <span className="pacific-text-accent">и приводим клиентов</span> в отдел продаж
+            </h1>
 
-            <div className="mt-8 flex flex-wrap items-center gap-4 pt-2">
-              <button
-                type="button"
-                onClick={onNavigateToForm}
-                className="inline-flex min-h-[44px] items-center gap-2.5 rounded-md bg-[#1D4ED8] px-5 py-3 text-sm font-medium text-white whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-[#1E40AF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] cursor-pointer"
+            <p className="mt-6 max-w-2xl text-[15.5px] leading-relaxed text-zinc-300 sm:text-[17px]">
+              Статическая архитектура по 152-ФЗ (от 72 часов), целевой спрос из Яндекс Директа,
+              2ГИС и FarPost и сквозной коллтрекинг +7 (423) с контролем каждого звонка.
+            </p>
+
+            <div className="mt-9 flex flex-wrap items-center gap-3.5">
+              <a
+                href="#lead-form"
+                className="btn-pacific-cta inline-flex min-h-[48px] items-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold whitespace-nowrap"
               >
-                <span>Запросить аудит архитектуры</span>
-                <ArrowRightIcon className="w-4 h-4" />
-              </button>
+                <span>Рассчитать проект</span>
+                <ArrowUpRight size={17} aria-hidden="true" />
+              </a>
 
               <a
-                href="#cases"
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-[#E4E7EC] bg-white px-5 py-3 text-sm font-medium text-[#0B0D12] whitespace-nowrap shrink-0 transition-colors duration-150 hover:border-[#0B0D12] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8]"
+                id="downloadPresentationBtn"
+                href={PDF_PRESENTATION_URL}
+                download={PDF_PRESENTATION_FILENAME}
+                onClick={handleDownloadPdf}
+                aria-busy={pdfState === 'loading'}
+                className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-5 py-3 text-sm font-medium text-zinc-100 whitespace-nowrap transition-colors hover:border-sky-400/50 hover:bg-white/[0.08]"
               >
-                <span>Изучить кейсы</span>
+                <Download size={16} aria-hidden="true" />
+                <span>
+                  {pdfState === 'loading'
+                    ? 'Загрузка PDF...'
+                    : pdfState === 'error'
+                      ? 'Не удалось скачать PDF'
+                      : 'Скачать презентацию PDF'}
+                </span>
+              </a>
+
+              <a
+                href={ORIENTIR_CONTACTS.phoneHref}
+                className="font-mono-tech inline-flex min-h-[44px] items-center px-2 text-[13px] font-semibold text-zinc-300 whitespace-nowrap transition-colors hover:text-teal-300"
+              >
+                {ORIENTIR_CONTACTS.phoneDisplay}
               </a>
             </div>
           </div>
 
-          {/* Right column: 16:9 Architectural Studio Visual */}
-          <div className="lg:col-span-6">
-            <div className="relative h-full min-h-[260px] overflow-hidden rounded-lg border border-[#E4E7EC] bg-[#14171F]">
-              {!imageError ? (
-                <img
-                  src={HERO_IMAGE_PATH}
-                  alt="Архитектурная модульная инсталляция из матового алюминия и сланца в студии КОНТУР"
-                  referrerPolicy="no-referrer"
-                  onError={() => setImageError(true)}
-                  className="aspect-[16/9] h-full w-full object-cover"
-                />
-              ) : (
-                <div className="flex h-full min-h-[280px] w-full flex-col justify-between bg-gradient-to-br from-[#0B0D12] via-[#171C28] to-[#1D4ED8]/30 p-6 text-white">
-                  <span className="text-xs font-medium text-white/70">
-                    Архитектурная студия · Москва
-                  </span>
-                  <div className="space-y-1">
-                    <div className="text-xl font-semibold tracking-tight">КОНТУР</div>
-                    <div className="text-sm text-white/75">
-                      Инженерный подход к B2B-маркетингу
-                    </div>
-                  </div>
-                </div>
-              )}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B0D12]/35 via-transparent to-transparent"
-              />
+          {/* Right Column: Interactive 60-FPS 3D Refractive Beacon Stage */}
+          <div className="lg:col-span-5">
+            <div className="relative h-[300px] sm:h-[380px] lg:h-[450px]">
+              <HeroCanvas3D />
+            </div>
+            <div className="mt-2 flex items-center justify-between px-1 font-mono-tech text-[11px] text-zinc-400">
+              <span>Zero-CDN 3D Beacon</span>
+              <span className="text-teal-400">152-ФЗ · Сервер РФ</span>
             </div>
           </div>
         </div>
 
-        {/* Full-width 4-column KPI strip directly below hero split */}
-        <div className="mt-10 grid grid-cols-1 divide-y divide-[#E4E7EC] rounded-lg border border-[#E4E7EC] bg-white sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
-          {HERO_KPI_METRICS.map((metric, idx) => (
-            <div
-              key={metric.label}
-              className={`p-5 sm:p-6 ${
-                idx < 2 ? 'sm:border-b lg:border-b-0 border-[#E4E7EC]' : ''
-              } ${idx % 2 === 0 ? 'sm:border-r lg:border-r-0 border-[#E4E7EC]' : ''}`}
-            >
-              <div className="tabular-nums text-2xl sm:text-3xl font-bold tracking-[-0.03em] text-[#0B0D12]">
-                {metric.value}
-              </div>
-              <div className="mt-1.5 text-sm font-semibold text-[#0B0D12]">{metric.label}</div>
-              <p className="mt-1.5 text-xs leading-relaxed text-[#525866]">{metric.context}</p>
-            </div>
-          ))}
+        {/* Minimal Editorial Transition Strip */}
+        <div className="mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6 font-mono-tech text-xs text-zinc-400 sm:mt-20">
+          <span>Статика без CMS · Директ, 2ГИС, FarPost · Коллтрекинг +7 (423) · ООО и ЭДО</span>
+          <a
+            href="#cases"
+            className="inline-flex items-center gap-1.5 text-zinc-200 transition-colors hover:text-sky-300"
+          >
+            <span>Кейсы и экономика</span>
+            <ArrowDownRight size={14} aria-hidden="true" />
+          </a>
         </div>
       </div>
     </section>
   );
-};
+}
