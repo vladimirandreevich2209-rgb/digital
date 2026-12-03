@@ -1,3 +1,6 @@
+import caseAutoserviceImg from '../assets/images/case_autoservice_bay_1796104297043.jpg';
+import caseClinicImg from '../assets/images/case_clinic_interior_1796104298790.jpg';
+import caseMachineryImg from '../assets/images/case_port_machinery_1796104299651.jpg';
 import { CaseFilterTag } from '../utils/caseFilter';
 
 export interface ShowreelSlide {
@@ -174,7 +177,7 @@ export const DUAL_LAYER_CASES: DualLayerCase[] = [
     domain: 'auto-service-nakhodka.ru',
     location: 'Находка · NDA',
     title: 'Кузовной ремонт и техническое обслуживание иномарок',
-    imagePath: './src/assets/images/case_autoservice_bay_1796104297043.jpg',
+    imagePath: caseAutoserviceImg,
     imageAlt: 'Современный техцентр в Находке — упаковка, калькулятор ТО и коллтрекинг',
     primaryResult: '+74% записей в бокс',
     secondaryResult: '−34% CPL · 5 недель',
@@ -218,7 +221,7 @@ export const DUAL_LAYER_CASES: DualLayerCase[] = [
     domain: 'clinic-vl.ru',
     location: 'Владивосток · NDA',
     title: 'Сеть клиник эстетической медицины и аппаратной косметологии',
-    imagePath: './src/assets/images/case_clinic_interior_1796104298790.jpg',
+    imagePath: caseClinicImg,
     imageAlt: 'Интерьер современной клиники эстетической медицины во Владивостоке',
     primaryResult: '+84% визитов в месяц',
     secondaryResult: '2ГИС ТОП-3 · 4 недели',
@@ -262,7 +265,7 @@ export const DUAL_LAYER_CASES: DualLayerCase[] = [
     domain: 'spectech-dv.ru',
     location: 'Приморский край · ООО и ЭДО',
     title: 'Поставка и аренда портовой и строительной спецтехники по ДВ',
-    imagePath: './src/assets/images/case_port_machinery_1796104299651.jpg',
+    imagePath: caseMachineryImg,
     imageAlt: 'Портовая и строительная спецтехника на терминале Дальнего Востока',
     primaryResult: 'ROMI 5.2× за квартал',
     secondaryResult: '×2.6 контрактов ООО',
