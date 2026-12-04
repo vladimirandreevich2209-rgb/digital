@@ -60,6 +60,29 @@ test('renders white Yin + left dragon on hover left and dark Yang + dragon head 
   const leftHidden = evaluateShardTransform(leftShards[0], 1, 0, 0, 0, 0, 0, 0, 1);
   assert.ok(rightActive.scale[0] > 0.05);
   assert.equal(leftHidden.scale[0], 0);
+
+  // Explicit white vs black wolf & sun/moon contrast
+  const whiteWolfAvg =
+    leftShards
+      .filter((s) => s.part === 'yin_fill')
+      .reduce((sum, s) => sum + s.sites.color[0], 0) /
+    leftShards.filter((s) => s.part === 'yin_fill').length;
+  const blackSunAvg =
+    leftShards
+      .filter((s) => s.part === 'sun_ray')
+      .reduce((sum, s) => sum + s.sites.color[0], 0) /
+    leftShards.filter((s) => s.part === 'sun_ray').length;
+  const blackWolfCore = rightShards.filter((s) => s.part === 'yang_fill' && s.marketing.color[0] < 0.1);
+  const moonAvg =
+    rightShards
+      .filter((s) => s.part === 'moon_orb')
+      .reduce((sum, s) => sum + s.marketing.color[0], 0) /
+    rightShards.filter((s) => s.part === 'moon_orb').length;
+
+  assert.ok(whiteWolfAvg > 0.75, `Expected bright white Yin wolf, got ${whiteWolfAvg}`);
+  assert.ok(blackSunAvg < 0.06, `Expected jet-black Sun rays inside white wolf, got ${blackSunAvg}`);
+  assert.ok(blackWolfCore.length > 50, 'Expected substantial obsidian black body inside Yang wolf');
+  assert.ok(moonAvg > 0.85, `Expected radiant white Moon inside black wolf, got ${moonAvg}`);
 });
 
 test('unites halves at 0.28, orbits dragon head 360 deg back to origin by 0.68, and opens gates by 1.0', () => {
@@ -101,3 +124,26 @@ test('unites halves at 0.28, orbits dragon head 360 deg back to origin by 0.68, 
   );
   assert.ok(openR > 7.0, `Expected Stage 3 gate radial expansion > 7.0, got ${openR}`);
 });
+
+test('dissolves assembled half into drifting particles on scroll when no portal direction is chosen', () => {
+  const pairs = generateDualSculpturePairs(120);
+  const leftShards = pairs.filter((p) => p.half === 0);
+
+  const solidSample = evaluateShardTransform(leftShards[0], 0, 0, 0, 0, 0, 0, 1, 0, 0);
+  const midDissolve = evaluateShardTransform(leftShards[0], 0, 0, 0, 0, 0, 0, 1, 0, 0.5);
+  const fullDissolve = evaluateShardTransform(leftShards[0], 0, 0, 0, 0, 0, 0, 1, 0, 1.0);
+
+  const disp = Math.hypot(
+    midDissolve.pos[0] - solidSample.pos[0],
+    midDissolve.pos[1] - solidSample.pos[1],
+    midDissolve.pos[2] - solidSample.pos[2]
+  );
+  assert.ok(disp > 0.25, `Expected visible outward particle drift at mid-scroll, got ${disp}`);
+  assert.ok(midDissolve.scale[0] < solidSample.scale[0], 'Dissolving shard tapers smoothly');
+  assert.equal(fullDissolve.scale[0], 0, 'Fully scrolled shard dissolves cleanly to zero scale');
+
+  // When a direction portal IS launched (portalProgress > 0), scroll dissolution is suppressed
+  const portalLock = evaluateShardTransform(leftShards[0], 0, 0, 0, 0, 0, 0.48, 1, 1, 1.0);
+  assert.ok(portalLock.scale[0] > 0.04, 'Portal transition stays solid regardless of scroll');
+});
+

@@ -118,6 +118,9 @@ export function CaseTransitionModal({
                   <img
                     src={caseItem.imagePath}
                     alt={caseItem.imageAlt}
+                    width={960}
+                    height={600}
+                    decoding="async"
                     referrerPolicy="no-referrer"
                     className="h-56 w-full object-cover sm:h-64"
                   />

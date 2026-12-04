@@ -1,8 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { SiteDirectionView } from '../utils/directionRouting';
 import { SculptureMode } from '../utils/sculptureTargets';
 import { setFloatingCursorLabel } from './CustomCursor';
-import { HeroCanvas3D, HeroInteractionState } from './HeroCanvas3D';
+import type { HeroInteractionState } from './HeroCanvas3D';
+
+const HeroCanvas3D = lazy(() =>
+  import('./HeroCanvas3D').then((m) => ({ default: m.HeroCanvas3D }))
+);
 
 interface HeroSectionProps {
   onSelectDirection: (view: SiteDirectionView) => void;
@@ -12,9 +16,22 @@ const PORTAL_DURATION_MS = 2150;
 const VEIL_START_MS = 1890;
 const VEIL_DURATION_MS = 260;
 
+function isMobileLaunchViewport(): boolean {
+  if (typeof window === 'undefined') return false;
+  return (
+    window.innerWidth < 768 ||
+    (window.matchMedia?.('(pointer: coarse)').matches ?? false)
+  );
+}
+
 export function HeroSection({ onSelectDirection }: HeroSectionProps) {
-  // Null when inactive so no 3D model is shown until user hovers left (САЙТЫ) or right (МАРКЕТИНГ)
-  const [focusSide, setFocusSide] = useState<SculptureMode | null>(null);
+  // Desktop stays blank until hover; mobile/touch draws the first half ('sites') immediately on launch
+  const initialMobileSideRef = useRef<SculptureMode | null>(
+    isMobileLaunchViewport() ? 'sites' : null
+  );
+  const [focusSide, setFocusSide] = useState<SculptureMode | null>(
+    () => initialMobileSideRef.current
+  );
   const [portalLaunchingSide, setPortalLaunchingSide] = useState<SculptureMode | null>(null);
 
   const portalLaunchRef = useRef<SculptureMode | null>(null);
@@ -25,7 +42,7 @@ export function HeroSection({ onSelectDirection }: HeroSectionProps) {
     nx: 0,
     ny: 0,
     targetMorph: 0,
-    targetLeftReveal: 0,
+    targetLeftReveal: initialMobileSideRef.current === 'sites' ? 1 : 0,
     targetRightReveal: 0,
     pullEnergy: 0,
     dragRotY: 0,
@@ -41,6 +58,32 @@ export function HeroSection({ onSelectDirection }: HeroSectionProps) {
   });
 
   useEffect(() => {
+    const mq = window.matchMedia?.('(max-width: 767px)');
+    if (mq) {
+      const syncMobileDefault = () => {
+        if (portalLaunchRef.current) return;
+        if (mq.matches) {
+          setFocusSide((prev) => {
+            const next = prev ?? 'sites';
+            if (next === 'sites') {
+              interactionRef.current.targetMorph = 0;
+              interactionRef.current.targetLeftReveal = 1;
+              interactionRef.current.targetRightReveal = 0;
+            }
+            return next;
+          });
+        }
+      };
+      syncMobileDefault();
+      mq.addEventListener?.('change', syncMobileDefault);
+      return () => {
+        mq.removeEventListener?.('change', syncMobileDefault);
+        if (portalRafRef.current) {
+          window.cancelAnimationFrame(portalRafRef.current);
+        }
+      };
+    }
+
     return () => {
       if (portalRafRef.current) {
         window.cancelAnimationFrame(portalRafRef.current);
@@ -95,10 +138,14 @@ export function HeroSection({ onSelectDirection }: HeroSectionProps) {
     interactionRef.current.dragRotX = 0;
   };
 
-  const handlePointerLeaveSection = () => {
+  const handlePointerLeaveSection = (e: React.PointerEvent<HTMLElement>) => {
     handlePointerUpOrCancel();
     setFloatingCursorLabel(null);
-    if (!portalLaunchRef.current) {
+    if (
+      !portalLaunchRef.current &&
+      e.pointerType === 'mouse' &&
+      !isMobileLaunchViewport()
+    ) {
       setFocusSide(null);
     }
   };
@@ -177,9 +224,11 @@ export function HeroSection({ onSelectDirection }: HeroSectionProps) {
       onPointerLeave={handlePointerLeaveSection}
       className="relative flex h-[100svh] min-h-[620px] max-h-[960px] w-full flex-col justify-between overflow-hidden bg-[#050608] pt-16 select-none"
     >
-      {/* Fullscreen Interactive Monochrome 3D Sculpture Canvas */}
+      {/* Fullscreen Interactive Monochrome 3D Sculpture Canvas (async WebGL chunk for sub-0.28s FCP) */}
       <div className="pointer-events-none absolute inset-0 z-0">
-        <HeroCanvas3D focusSide={focusSide} interactionRef={interactionRef} />
+        <Suspense fallback={null}>
+          <HeroCanvas3D focusSide={focusSide} interactionRef={interactionRef} />
+        </Suspense>
       </div>
 
       {/* Seamless dark transition veil over canvas for final 260ms before route switch */}
@@ -222,7 +271,7 @@ export function HeroSection({ onSelectDirection }: HeroSectionProps) {
             }}
             className={`hero-split-word text-[3rem] sm:text-[5.25rem] md:text-[6.25rem] lg:text-[7.2rem] whitespace-nowrap cursor-pointer ${
               focusSide === 'sites'
-                ? 'is-active'
+                ? 'is-active [text-shadow:0_2px_22px_rgba(5,6,8,0.92)]'
                 : focusSide === null
                   ? 'is-inactive !text-[#F5F4F0]/55'
                   : 'is-inactive'
@@ -248,7 +297,7 @@ export function HeroSection({ onSelectDirection }: HeroSectionProps) {
             }}
             className={`hero-split-word text-[3rem] sm:text-[5.25rem] md:text-[6.25rem] lg:text-[7.2rem] whitespace-nowrap cursor-pointer ${
               focusSide === 'marketing'
-                ? 'is-active'
+                ? 'is-active [text-shadow:0_2px_22px_rgba(5,6,8,0.92)]'
                 : focusSide === null
                   ? 'is-inactive !text-[#F5F4F0]/55'
                   : 'is-inactive'

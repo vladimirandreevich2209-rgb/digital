@@ -1,16 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { CaseTransitionModal } from './components/CaseTransitionModal';
-import { ConfiguratorLeadSection } from './components/ConfiguratorLeadSection';
-import { CookieBanner } from './components/CookieBanner';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import type { DualLayerCase } from './data/orientirData';
 import { CustomCursor, setFloatingCursorLabel } from './components/CustomCursor';
-import { DirectionBridgeSection } from './components/DirectionBridgeSection';
-import { DirectionHubPage } from './components/DirectionHubPage';
-import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
-import { ManifestoCasesSection } from './components/ManifestoCasesSection';
-import { PrivacyPolicyModal } from './components/PrivacyPolicyModal';
-import { DUAL_LAYER_CASES, DualLayerCase } from './data/orientirData';
 import {
   clearCookieConsent,
   CookieConsentStatus,
@@ -25,18 +17,55 @@ import {
 } from './utils/directionRouting';
 import { mountInertiaScroll } from './utils/inertiaScroll';
 
+const loadManifestoCases = () =>
+  import('./components/ManifestoCasesSection').then((m) => ({
+    default: m.ManifestoCasesSection,
+  }));
+const loadDirectionBridge = () =>
+  import('./components/DirectionBridgeSection').then((m) => ({
+    default: m.DirectionBridgeSection,
+  }));
+const loadConfiguratorLead = () =>
+  import('./components/ConfiguratorLeadSection').then((m) => ({
+    default: m.ConfiguratorLeadSection,
+  }));
+const loadFooter = () =>
+  import('./components/Footer').then((m) => ({
+    default: m.Footer,
+  }));
+const loadDirectionHub = () =>
+  import('./components/DirectionHubPage').then((m) => ({
+    default: m.DirectionHubPage,
+  }));
+const loadCaseModal = () =>
+  import('./components/CaseTransitionModal').then((m) => ({
+    default: m.CaseTransitionModal,
+  }));
+const loadPrivacyModal = () =>
+  import('./components/PrivacyPolicyModal').then((m) => ({
+    default: m.PrivacyPolicyModal,
+  }));
+const loadCookieBanner = () =>
+  import('./components/CookieBanner').then((m) => ({
+    default: m.CookieBanner,
+  }));
+
+const ManifestoCasesSection = lazy(loadManifestoCases);
+const DirectionBridgeSection = lazy(loadDirectionBridge);
+const ConfiguratorLeadSection = lazy(loadConfiguratorLead);
+const Footer = lazy(loadFooter);
+const DirectionHubPage = lazy(loadDirectionHub);
+const CaseTransitionModal = lazy(loadCaseModal);
+const PrivacyPolicyModal = lazy(loadPrivacyModal);
+const CookieBanner = lazy(loadCookieBanner);
+
 export default function App() {
   const [activeDirection, setActiveDirection] = useState<SiteDirectionView>(() => {
     if (typeof window === 'undefined') return 'overview';
     return parseDirectionFromHash(window.location.hash);
   });
 
-  const [selectedCase, setSelectedCase] = useState<DualLayerCase | null>(() => {
-    if (typeof window === 'undefined') return null;
-    const match = window.location.hash.match(/^#case=([a-z0-9-]+)$/i);
-    if (!match) return null;
-    return DUAL_LAYER_CASES.find((c) => c.id === match[1]) ?? null;
-  });
+  const [selectedCase, setSelectedCase] = useState<DualLayerCase | null>(null);
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const [externalNote, setExternalNote] = useState('');
   const [externalNoteNonce, setExternalNoteNonce] = useState(0);
@@ -63,6 +92,42 @@ export default function App() {
     }
   }, [cookieConsent]);
 
+  // Warm below-the-fold and interactive chunks right after first paint (non-blocking)
+  useEffect(() => {
+    const warmBelowFold = () => {
+      void loadManifestoCases();
+      void loadDirectionBridge();
+      void loadConfiguratorLead();
+      void loadFooter();
+      void loadCookieBanner();
+    };
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof w.requestIdleCallback === 'function') {
+      const id = w.requestIdleCallback(warmBelowFold, { timeout: 600 });
+      return () => w.cancelIdleCallback?.(id);
+    }
+    const timer = window.setTimeout(warmBelowFold, 120);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  // Resolve initial #case=<id> dynamically without bloating critical JS bundle
+  useEffect(() => {
+    const match = window.location.hash.match(/^#case=([a-z0-9-]+)$/i);
+    if (!match) return;
+    let active = true;
+    import('./data/orientirData').then(({ DUAL_LAYER_CASES }) => {
+      if (!active) return;
+      const found = DUAL_LAYER_CASES.find((c) => c.id === match[1]) ?? null;
+      if (found) setSelectedCase(found);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   // Zero-reflow inertia scroll + progress bar driven from a single rAF/observer
   useEffect(() => {
     return mountInertiaScroll(
@@ -81,8 +146,10 @@ export default function App() {
       const hash = window.location.hash;
       const caseMatch = hash.match(/^#case=([a-z0-9-]+)$/i);
       if (caseMatch) {
-        const found = DUAL_LAYER_CASES.find((c) => c.id === caseMatch[1]) ?? null;
-        setSelectedCase(found);
+        import('./data/orientirData').then(({ DUAL_LAYER_CASES }) => {
+          const found = DUAL_LAYER_CASES.find((c) => c.id === caseMatch[1]) ?? null;
+          setSelectedCase(found);
+        });
         return;
       }
       if (selectedCase) {
@@ -116,15 +183,24 @@ export default function App() {
       setPresetNonce((n) => n + 1);
     }
 
-    window.requestAnimationFrame(() => {
+    const scrollTarget = () => {
       if (anchor && anchor !== 'top') {
         const el = document.getElementById(anchor);
         if (el) {
           el.scrollIntoView({ behavior: 'smooth' });
-          return;
+          return true;
         }
+        return false;
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
+      return true;
+    };
+
+    window.requestAnimationFrame(() => {
+      if (!scrollTarget() && anchor && anchor !== 'top') {
+        // Retry once lazy chunk commits DOM element
+        window.setTimeout(scrollTarget, 140);
+      }
     });
   }, []);
 
@@ -208,49 +284,69 @@ export default function App() {
         {activeDirection === 'overview' ? (
           <>
             <HeroSection onSelectDirection={handleSelectDirection} />
-            <ManifestoCasesSection onSelectCase={handleSelectCase} />
-            <DirectionBridgeSection onSelectDirection={handleSelectDirection} />
+            <Suspense fallback={<div className="min-h-[900px] bg-[#F5F4F0]" />}>
+              <ManifestoCasesSection onSelectCase={handleSelectCase} />
+              <DirectionBridgeSection onSelectDirection={handleSelectDirection} />
+            </Suspense>
           </>
         ) : (
-          <DirectionHubPage
-            direction={activeDirection}
-            onSelectDirection={handleSelectDirection}
-            onSelectCase={handleSelectCase}
-            onApplyDirectionPreset={handleApplyDirectionPreset}
-          />
+          <Suspense fallback={<div className="min-h-screen bg-[#0E0E10]" />}>
+            <DirectionHubPage
+              direction={activeDirection}
+              onSelectDirection={handleSelectDirection}
+              onSelectCase={handleSelectCase}
+              onApplyDirectionPreset={handleApplyDirectionPreset}
+            />
+          </Suspense>
         )}
 
-        <ConfiguratorLeadSection
-          externalNote={externalNote}
-          externalNoteNonce={externalNoteNonce}
-          presetDirection={presetDirection}
-          presetNonce={presetNonce}
-          onOpenPrivacy={() => setPrivacyOpen(true)}
-        />
+        <Suspense fallback={<div className="min-h-[680px] bg-[#0E0E10]" />}>
+          <ConfiguratorLeadSection
+            externalNote={externalNote}
+            externalNoteNonce={externalNoteNonce}
+            presetDirection={presetDirection}
+            presetNonce={presetNonce}
+            onOpenPrivacy={() => setPrivacyOpen(true)}
+          />
+        </Suspense>
       </main>
 
-      <Footer
-        onOpenPrivacyPolicy={() => setPrivacyOpen(true)}
-        onResetCookies={handleResetCookies}
-        onSelectDirection={handleSelectDirection}
-      />
+      <Suspense fallback={null}>
+        <Footer
+          onOpenPrivacyPolicy={() => setPrivacyOpen(true)}
+          onResetCookies={handleResetCookies}
+          onSelectDirection={handleSelectDirection}
+        />
+      </Suspense>
 
-      <CaseTransitionModal
-        caseItem={selectedCase}
-        onClose={handleCloseCase}
-        onApplyToProject={handleApplyCaseToProject}
-      />
+      {selectedCase && (
+        <Suspense fallback={null}>
+          <CaseTransitionModal
+            caseItem={selectedCase}
+            onClose={handleCloseCase}
+            onApplyToProject={handleApplyCaseToProject}
+          />
+        </Suspense>
+      )}
 
-      <PrivacyPolicyModal
-        open={privacyOpen}
-        onClose={() => setPrivacyOpen(false)}
-      />
+      {privacyOpen && (
+        <Suspense fallback={null}>
+          <PrivacyPolicyModal
+            open={privacyOpen}
+            onClose={() => setPrivacyOpen(false)}
+          />
+        </Suspense>
+      )}
 
-      <CookieBanner
-        visible={cookieConsent === null}
-        onChoose={handleCookieChoice}
-        onOpenPolicy={() => setPrivacyOpen(true)}
-      />
+      {cookieConsent === null && (
+        <Suspense fallback={null}>
+          <CookieBanner
+            visible
+            onChoose={handleCookieChoice}
+            onOpenPolicy={() => setPrivacyOpen(true)}
+          />
+        </Suspense>
+      )}
 
       <CustomCursor />
     </div>

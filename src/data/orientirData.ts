@@ -1,8 +1,13 @@
-import caseAutoserviceImg from '../assets/images/case_autoservice_bay_1796104297043.jpg';
-import caseBioguardImg from '../assets/images/case_bioguard_shield.jpg';
-import caseMmcBarberImg from '../assets/images/case_mmc_barber_interior.webp';
-import caseSlotisImg from '../assets/images/case_slotis_ecosystem.jpg';
 import { CaseFilterTag } from '../utils/caseFilter';
+import {
+  AUTOSERVICE_CASE_IMAGE,
+  BARBER_CASE_IMAGE,
+  BIOGUARD_CASE_IMAGE,
+  SLOTIS_CASE_IMAGE,
+} from './caseVisuals';
+import { ORIENTIR_CONTACTS } from './contacts';
+
+export { ORIENTIR_CONTACTS };
 
 export interface ShowreelSlide {
   id: string;
@@ -81,19 +86,6 @@ export const PDF_PRESENTATION_URL =
 
 export const PDF_PRESENTATION_FILENAME =
   'Презентация_ОРИЕНТИР_digital-агентство_Приморский_край.pdf';
-
-export const ORIENTIR_CONTACTS = {
-  brand: 'ОРИЕНТИР',
-  region: 'Находка · Владивосток · Приморский край',
-  phoneDisplay: '+7 (423) 200-48-15',
-  phoneHref: 'tel:+74232004815',
-  email: 'hello@orientir-dv.ru',
-  emailHref: 'mailto:hello@orientir-dv.ru',
-  telegramHref: 'https://t.me/orientir_dv',
-  vkHref: 'https://vk.com/orientir_dv',
-  maxHref: 'https://max.ru/orientir_dv',
-  legalMeta: 'Договор с ИП и ООО · ЭДО (Диадок / СБИС) · Полные реквизиты фиксируются в смете и договоре',
-};
 
 export const SHOWREEL_SLIDES: ShowreelSlide[] = [
   {
@@ -181,7 +173,7 @@ export const DUAL_LAYER_CASES: DualLayerCase[] = [
     domain: 'auto-service-nakhodka.ru',
     location: 'Находка · NDA',
     title: 'Кузовной ремонт и техническое обслуживание иномарок',
-    imagePath: caseAutoserviceImg,
+    imagePath: AUTOSERVICE_CASE_IMAGE,
     imageAlt: 'Современный техцентр в Находке — упаковка, калькулятор ТО и коллтрекинг',
     primaryResult: '+74% записей в бокс',
     secondaryResult: '−34% CPL · 5 недель',
@@ -227,7 +219,7 @@ export const DUAL_LAYER_CASES: DualLayerCase[] = [
     liveUrl: 'https://vladimirandreevich2209-rgb.github.io/Bio/',
     location: 'РФ / ДФО · Hardware & VC',
     title: 'Bio-Guard V4.0 — WebGL-симулятор защитного купола и платформа предзаказа',
-    imagePath: caseBioguardImg,
+    imagePath: BIOGUARD_CASE_IMAGE,
     imageAlt: 'Интерфейс Bio-Guard V4.0 с интерактивным 3D WebGL-симулятором защитного купола',
     primaryResult: '90% партии в резерве',
     secondaryResult: 'WebGL · HoReCa · Serie A',
@@ -273,7 +265,7 @@ export const DUAL_LAYER_CASES: DualLayerCase[] = [
     liveUrl: 'https://vladimirandreevich2209-rgb.github.io/slotis/',
     location: 'РФ / СНГ · Skolkovo & 152-ФЗ',
     title: 'Slotis AI — автономный ИИ-администратор и PWA-экосистема для Wellness',
-    imagePath: caseSlotisImg,
+    imagePath: SLOTIS_CASE_IMAGE,
     imageAlt: 'Русскоязычный интерфейс экосистемы Slotis AI — автопилот записи и возврат упущенных слотов',
     primaryResult: '82.8% мест в бете',
     secondaryResult: '90% возврат окон · 152-ФЗ',
@@ -319,7 +311,7 @@ export const DUAL_LAYER_CASES: DualLayerCase[] = [
     liveUrl: 'https://vladimirandreevich2209-rgb.github.io/barber/',
     location: 'Находка · ул. Комсомольская, 32Б',
     title: 'MMC Барбершоп by Marina Bazhinova — флагманский сайт и онлайн-запись',
-    imagePath: caseMmcBarberImg,
+    imagePath: BARBER_CASE_IMAGE,
     imageAlt: 'Зал MMC Барбершоп в Находке — редакционный интерфейс, мастера и запись в YClients',
     primaryResult: '★ 5.0 · 543+ отзыва',
     secondaryResult: 'Стандарт А · YClients',

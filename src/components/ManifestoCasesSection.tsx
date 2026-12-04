@@ -266,6 +266,9 @@ export function ManifestoCasesSection({ onSelectCase }: ManifestoCasesSectionPro
                     <img
                       src={item.imagePath}
                       alt={item.imageAlt}
+                      width={960}
+                      height={600}
+                      loading="lazy"
                       decoding="async"
                       referrerPolicy="no-referrer"
                       onError={() =>

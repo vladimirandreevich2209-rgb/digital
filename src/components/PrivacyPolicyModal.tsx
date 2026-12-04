@@ -1,6 +1,6 @@
 import { X } from 'lucide-react';
 import { useEffect } from 'react';
-import { ORIENTIR_CONTACTS } from '../data/orientirData';
+import { ORIENTIR_CONTACTS } from '../data/contacts';
 
 interface PrivacyPolicyModalProps {
   open: boolean;

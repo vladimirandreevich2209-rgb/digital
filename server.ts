@@ -2,6 +2,7 @@ import express from 'express';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import zlib from 'zlib';
 import { createServer as createViteServer } from 'vite';
 import { LeadSubmissionPayload, validateLeadPayload } from './src/utils/leadValidation';
 
@@ -161,10 +162,65 @@ async function bootstrap() {
     app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(__dirname, 'dist');
-    app.use(express.static(distDir));
+    const MIME_TYPES: Record<string, string> = {
+      '.html': 'text/html; charset=utf-8',
+      '.js': 'application/javascript; charset=utf-8',
+      '.css': 'text/css; charset=utf-8',
+      '.json': 'application/json; charset=utf-8',
+      '.svg': 'image/svg+xml',
+      '.woff2': 'font/woff2',
+      '.webp': 'image/webp',
+      '.png': 'image/png',
+      '.jpg': 'image/jpeg',
+      '.pdf': 'application/pdf',
+    };
+    const GZIP_EXTS = new Set(['.html', '.js', '.css', '.json', '.svg']);
+    const gzipCache = new Map<string, Buffer>();
+
+    app.use((req, res, next) => {
+      if (req.method !== 'GET' && req.method !== 'HEAD') {
+        next();
+        return;
+      }
+      const cleanPath = req.path === '/' ? '/index.html' : req.path;
+      const resolved = path.resolve(distDir, `.${cleanPath}`);
+      if (!resolved.startsWith(distDir) || !fs.existsSync(resolved) || fs.statSync(resolved).isDirectory()) {
+        next();
+        return;
+      }
+      const ext = path.extname(resolved).toLowerCase();
+      const mime = MIME_TYPES[ext];
+      if (mime) {
+        res.setHeader('Content-Type', mime);
+      }
+
+      const isImmutable =
+        cleanPath.startsWith('/assets/') || cleanPath.startsWith('/fonts/');
+      res.setHeader(
+        'Cache-Control',
+        isImmutable ? 'public, max-age=31536000, immutable' : 'public, max-age=0, must-revalidate'
+      );
+
+      const acceptEnc = String(req.headers['accept-encoding'] || '');
+      if (GZIP_EXTS.has(ext) && acceptEnc.includes('gzip')) {
+        let gz = gzipCache.get(resolved);
+        if (!gz) {
+          gz = zlib.gzipSync(fs.readFileSync(resolved), { level: 9 });
+          gzipCache.set(resolved, gz);
+        }
+        res.setHeader('Content-Encoding', 'gzip');
+        res.setHeader('Vary', 'Accept-Encoding');
+        res.send(gz);
+        return;
+      }
+
+      res.sendFile(resolved);
+    });
+
     app.get('*', (_req, res) => {
       const indexHtml = path.join(distDir, 'index.html');
       if (fs.existsSync(indexHtml)) {
+        res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
         res.sendFile(indexHtml);
       } else {
         res.status(404).send('Build not found');
