@@ -62,40 +62,28 @@ body {
 .hero-split-word.is-active {
   font-weight: 800;
   color: #ffffff;
-  -webkit-text-stroke: 0px transparent;
-  text-shadow: 0 8px 40px rgba(0, 0, 0, 0.72);
+  text-shadow: 0 10px 44px rgba(0, 0, 0, 0.85);
 }
 
 .hero-split-word.is-inactive {
   font-family: var(--font-sans);
   font-weight: 400;
-  color: rgba(255, 255, 255, 0.14);
-  -webkit-text-stroke: 1.35px rgba(255, 255, 255, 0.72);
+  color: rgba(245, 244, 240, 0.22);
 }
 
 @media (hover: hover) {
   .hero-split-word.is-inactive:hover {
-    color: rgba(255, 255, 255, 0.34);
-    -webkit-text-stroke: 1.5px rgba(56, 189, 248, 0.92);
+    color: rgba(245, 244, 240, 0.55);
   }
 }
 
-/* Technical 1px engineering grid for obsidian sections */
+/* Pure matte obsidian & warm stone editorial surfaces */
 .grid-obsidian {
   background-color: #0E0E10;
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
-  background-size: 72px 72px;
 }
 
-/* Warm architectural grid subtle pattern for stone editorial sections */
 .grid-stone {
   background-color: #F5F4F0;
-  background-image:
-    linear-gradient(to right, rgba(17, 18, 20, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(17, 18, 20, 0.04) 1px, transparent 1px);
-  background-size: 72px 72px;
 }
 
 /* Spotlight Glass Card (no backdrop-filter on WebGL canvas sections, pure specular spotlight) */
@@ -208,7 +196,7 @@ body {
   border-radius: 999px;
   background: #111214;
   color: #F5F4F0;
-  border: 1px solid rgba(56, 189, 248, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.24);
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 700;

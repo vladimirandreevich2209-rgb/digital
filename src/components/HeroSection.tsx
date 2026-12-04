@@ -1,22 +1,36 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { SiteDirectionView } from '../utils/directionRouting';
 import { SculptureMode } from '../utils/sculptureTargets';
+import { setFloatingCursorLabel } from './CustomCursor';
 import { HeroCanvas3D, HeroInteractionState } from './HeroCanvas3D';
 
 interface HeroSectionProps {
   onSelectDirection: (view: SiteDirectionView) => void;
 }
 
+const PORTAL_DURATION_MS = 2150;
+const VEIL_START_MS = 1890;
+const VEIL_DURATION_MS = 260;
+
 export function HeroSection({ onSelectDirection }: HeroSectionProps) {
-  const [focusSide, setFocusSide] = useState<SculptureMode>('sites');
+  // Null when inactive so no 3D model is shown until user hovers left (САЙТЫ) or right (МАРКЕТИНГ)
+  const [focusSide, setFocusSide] = useState<SculptureMode | null>(null);
+  const [portalLaunchingSide, setPortalLaunchingSide] = useState<SculptureMode | null>(null);
+
+  const portalLaunchRef = useRef<SculptureMode | null>(null);
+  const portalRafRef = useRef<number>(0);
+  const veilRef = useRef<HTMLDivElement | null>(null);
 
   const interactionRef = useRef<HeroInteractionState>({
-    nx: -0.25,
+    nx: 0,
     ny: 0,
     targetMorph: 0,
+    targetLeftReveal: 0,
+    targetRightReveal: 0,
     pullEnergy: 0,
     dragRotY: 0,
     dragRotX: 0,
+    portalProgress: 0,
   });
 
   const dragStateRef = useRef({
@@ -26,7 +40,17 @@ export function HeroSection({ onSelectDirection }: HeroSectionProps) {
     moved: false,
   });
 
+  useEffect(() => {
+    return () => {
+      if (portalRafRef.current) {
+        window.cancelAnimationFrame(portalRafRef.current);
+      }
+    };
+  }, []);
+
   const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
+    if (portalLaunchRef.current) return;
+
     const rect = e.currentTarget.getBoundingClientRect();
     const nx = ((e.clientX - rect.left) / Math.max(rect.width, 1)) * 2 - 1;
     const ny = ((e.clientY - rect.top) / Math.max(rect.height, 1)) * 2 - 1;
@@ -34,10 +58,9 @@ export function HeroSection({ onSelectDirection }: HeroSectionProps) {
     interactionRef.current.nx = nx;
     interactionRef.current.ny = ny;
 
-    // Subtle pointer hysteresis so moving mouse left/right smoothly swaps assembled sculpture
-    if (nx < -0.06 && focusSide !== 'sites') {
+    if (nx < -0.05 && focusSide !== 'sites') {
       setFocusSide('sites');
-    } else if (nx > 0.06 && focusSide !== 'marketing') {
+    } else if (nx > 0.05 && focusSide !== 'marketing') {
       setFocusSide('marketing');
     }
 
@@ -54,6 +77,7 @@ export function HeroSection({ onSelectDirection }: HeroSectionProps) {
   };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLElement>) => {
+    if (portalLaunchRef.current) return;
     dragStateRef.current = {
       active: true,
       startX: e.clientX,
@@ -71,49 +95,107 @@ export function HeroSection({ onSelectDirection }: HeroSectionProps) {
     interactionRef.current.dragRotX = 0;
   };
 
-  const focusDirection = (side: SculptureMode) => {
+  const handlePointerLeaveSection = () => {
+    handlePointerUpOrCancel();
+    setFloatingCursorLabel(null);
+    if (!portalLaunchRef.current) {
+      setFocusSide(null);
+    }
+  };
+
+  const focusDirection = (side: SculptureMode | null) => {
+    if (portalLaunchRef.current) return;
+    setFocusSide(side);
+    const st = interactionRef.current;
+    if (side === 'sites') {
+      st.targetMorph = 0;
+      st.targetLeftReveal = 1;
+      st.targetRightReveal = 0;
+    } else if (side === 'marketing') {
+      st.targetMorph = 1;
+      st.targetLeftReveal = 0;
+      st.targetRightReveal = 1;
+    } else {
+      st.targetLeftReveal = 0;
+      st.targetRightReveal = 0;
+    }
+  };
+
+  const launchPortalToDirection = (side: SculptureMode) => {
+    if (portalLaunchRef.current) return;
+    setFloatingCursorLabel(null);
     setFocusSide(side);
     interactionRef.current.targetMorph = side === 'marketing' ? 1 : 0;
+    interactionRef.current.targetLeftReveal = 1;
+    interactionRef.current.targetRightReveal = 1;
+
+    const prefersReduced =
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    if (prefersReduced) {
+      onSelectDirection(side);
+      return;
+    }
+
+    portalLaunchRef.current = side;
+    setPortalLaunchingSide(side);
+
+    const startTime = performance.now();
+    const stepPortal = (now: number) => {
+      const elapsedMs = now - startTime;
+      const progress = Math.min(1, Math.max(0, elapsedMs / PORTAL_DURATION_MS));
+      interactionRef.current.portalProgress = progress;
+
+      if (veilRef.current) {
+        const veilProgress =
+          elapsedMs <= VEIL_START_MS
+            ? 0
+            : Math.min(1, (elapsedMs - VEIL_START_MS) / VEIL_DURATION_MS);
+        veilRef.current.style.opacity = String(veilProgress);
+      }
+
+      if (progress < 1) {
+        portalRafRef.current = window.requestAnimationFrame(stepPortal);
+      } else {
+        onSelectDirection(side);
+      }
+    };
+
+    portalRafRef.current = window.requestAnimationFrame(stepPortal);
   };
+
+  const isLaunching = portalLaunchingSide !== null;
 
   return (
     <section
       id="top"
+      data-hover-side={focusSide ?? 'none'}
+      data-portal-state={portalLaunchingSide ?? 'idle'}
       onPointerMove={handlePointerMove}
       onPointerDown={handlePointerDown}
       onPointerUp={handlePointerUpOrCancel}
       onPointerCancel={handlePointerUpOrCancel}
+      onPointerLeave={handlePointerLeaveSection}
       className="relative flex h-[100svh] min-h-[620px] max-h-[960px] w-full flex-col justify-between overflow-hidden bg-[#050608] pt-16 select-none"
     >
-      {/* Subtle architectural dark ambient glow */}
-      <div
-        className={`pointer-events-none absolute inset-0 transition-opacity duration-700 ${
-          focusSide === 'sites' ? 'opacity-100' : 'opacity-0'
-        }`}
-        style={{
-          background:
-            'radial-gradient(48% 58% at 32% 52%, rgba(37, 99, 235, 0.2) 0%, rgba(56, 189, 248, 0.08) 45%, transparent 75%)',
-        }}
-        aria-hidden="true"
-      />
-      <div
-        className={`pointer-events-none absolute inset-0 transition-opacity duration-700 ${
-          focusSide === 'marketing' ? 'opacity-100' : 'opacity-0'
-        }`}
-        style={{
-          background:
-            'radial-gradient(48% 58% at 68% 52%, rgba(20, 184, 166, 0.22) 0%, rgba(14, 165, 233, 0.08) 45%, transparent 75%)',
-        }}
-        aria-hidden="true"
-      />
-
-      {/* Fullscreen Interactive 3D Origami Shard Sculpture Canvas */}
+      {/* Fullscreen Interactive Monochrome 3D Sculpture Canvas */}
       <div className="pointer-events-none absolute inset-0 z-0">
         <HeroCanvas3D focusSide={focusSide} interactionRef={interactionRef} />
       </div>
 
+      {/* Seamless dark transition veil over canvas for final 260ms before route switch */}
+      <div
+        ref={veilRef}
+        className="pointer-events-none absolute inset-0 z-20 bg-[#0E0E10]"
+        style={{ opacity: 0 }}
+        aria-hidden="true"
+      />
+
       {/* Center Minimalist Monumental Split Choice: САЙТЫ | МАРКЕТИНГ */}
-      <div className="relative z-10 m-auto flex max-w-[1380px] flex-col items-center px-4 text-center">
+      <div
+        className={`relative z-10 m-auto flex max-w-[1380px] flex-col items-center px-4 text-center transition-all duration-[360ms] ease-out ${
+          isLaunching ? 'pointer-events-none scale-95 opacity-0' : 'scale-100 opacity-100'
+        }`}
+      >
         <h1 className="sr-only">
           ОРИЕНТИР — Разработка сайтов по 152-ФЗ и системный маркетинг в Приморском крае
         </h1>
@@ -126,15 +208,24 @@ export function HeroSection({ onSelectDirection }: HeroSectionProps) {
           <a
             href="#sites"
             data-testid="hero-split-sites"
-            onMouseEnter={() => focusDirection('sites')}
+            onMouseEnter={() => {
+              if (portalLaunchRef.current) return;
+              focusDirection('sites');
+              setFloatingCursorLabel('Открыть раздел ↗');
+            }}
+            onMouseLeave={() => setFloatingCursorLabel(null)}
             onFocus={() => focusDirection('sites')}
             onClick={(e) => {
               e.preventDefault();
-              if (dragStateRef.current.moved) return;
-              onSelectDirection('sites');
+              if (dragStateRef.current.moved || portalLaunchRef.current) return;
+              launchPortalToDirection('sites');
             }}
             className={`hero-split-word text-[3rem] sm:text-[5.25rem] md:text-[6.25rem] lg:text-[7.2rem] whitespace-nowrap cursor-pointer ${
-              focusSide === 'sites' ? 'is-active' : 'is-inactive'
+              focusSide === 'sites'
+                ? 'is-active'
+                : focusSide === null
+                  ? 'is-inactive !text-[#F5F4F0]/55'
+                  : 'is-inactive'
             }`}
           >
             САЙТЫ
@@ -143,38 +234,52 @@ export function HeroSection({ onSelectDirection }: HeroSectionProps) {
           <a
             href="#marketing"
             data-testid="hero-split-marketing"
-            onMouseEnter={() => focusDirection('marketing')}
+            onMouseEnter={() => {
+              if (portalLaunchRef.current) return;
+              focusDirection('marketing');
+              setFloatingCursorLabel('Открыть раздел ↗');
+            }}
+            onMouseLeave={() => setFloatingCursorLabel(null)}
             onFocus={() => focusDirection('marketing')}
             onClick={(e) => {
               e.preventDefault();
-              if (dragStateRef.current.moved) return;
-              onSelectDirection('marketing');
+              if (dragStateRef.current.moved || portalLaunchRef.current) return;
+              launchPortalToDirection('marketing');
             }}
             className={`hero-split-word text-[3rem] sm:text-[5.25rem] md:text-[6.25rem] lg:text-[7.2rem] whitespace-nowrap cursor-pointer ${
-              focusSide === 'marketing' ? 'is-active' : 'is-inactive'
+              focusSide === 'marketing'
+                ? 'is-active'
+                : focusSide === null
+                  ? 'is-inactive !text-[#F5F4F0]/55'
+                  : 'is-inactive'
             }`}
           >
             МАРКЕТИНГ
           </a>
         </div>
-
-        <p className="mt-5 rounded-full border border-white/10 bg-[#050608]/85 px-4 py-1.5 font-mono-tech text-[11px] tracking-wide text-zinc-300 sm:text-xs">
-          Ведите или тяните курсор ← → для сборки 3D · Нажмите на направление
-        </p>
       </div>
 
       {/* Minimalist Pitcher-style Corner Captions */}
-      <div className="relative z-10 mx-auto flex w-full max-w-[1380px] flex-col gap-2.5 px-5 pb-40 sm:flex-row sm:items-end sm:justify-between sm:px-10 sm:pb-20">
+      <div
+        className={`relative z-10 mx-auto flex w-full max-w-[1380px] flex-col gap-2.5 px-5 pb-40 transition-all duration-[360ms] ease-out sm:flex-row sm:items-end sm:justify-between sm:px-10 sm:pb-20 ${
+          isLaunching ? 'pointer-events-none scale-95 opacity-0' : 'scale-100 opacity-100'
+        }`}
+      >
         <div className="min-h-[42px] text-sm leading-snug text-zinc-200 sm:text-[15px]">
-          {focusSide === 'sites' ? (
+          {focusSide === 'marketing' ? (
+            <div data-testid="hero-corner-left">
+              <div className="font-medium text-white">Директ, 2ГИС, FarPost и коллтрекинг</div>
+              <div className="text-zinc-400">с окупаемостью в продажах</div>
+            </div>
+          ) : focusSide === 'sites' ? (
             <div data-testid="hero-corner-left">
               <div className="font-medium text-white">Быстрые сайты и сервисы по 152-ФЗ</div>
               <div className="text-zinc-400">с загрузкой за 0.28 сек</div>
             </div>
           ) : (
             <div data-testid="hero-corner-left">
-              <div className="font-medium text-white">Директ, 2ГИС, FarPost и коллтрекинг</div>
-              <div className="text-zinc-400">с окупаемостью в продажах</div>
+              <div className="font-medium text-white">Сайты по 152-ФЗ и системный трафик</div>
+              <div className="text-zinc-400">наведите на направление для сборки</div>
             </div>
           )}
         </div>

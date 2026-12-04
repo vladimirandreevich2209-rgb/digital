@@ -92,7 +92,7 @@ export const ORIENTIR_CONTACTS = {
   telegramHref: 'https://t.me/orientir_dv',
   vkHref: 'https://vk.com/orientir_dv',
   maxHref: 'https://max.ru/orientir_dv',
-  legalMeta: '[Наименование организации / ИП] · ИНН [000000000000] · ОГРН / ОГРНИП [000000000000000]',
+  legalMeta: 'Договор с ИП и ООО · ЭДО (Диадок / СБИС) · Полные реквизиты фиксируются в смете и договоре',
 };
 
 export const SHOWREEL_SLIDES: ShowreelSlide[] = [

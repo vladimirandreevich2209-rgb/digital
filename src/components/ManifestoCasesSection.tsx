@@ -1,4 +1,3 @@
-import { ArrowUpRight } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   DUAL_LAYER_CASES,
@@ -12,6 +11,10 @@ import { setFloatingCursorLabel } from './CustomCursor';
 interface ManifestoCasesSectionProps {
   onSelectCase: (item: DualLayerCase) => void;
 }
+
+const MANIFESTO_TEXT =
+  'Дизайн без выручки ничего не стоит. Мы связываем скорость кода, трафик и отдел продаж.';
+const MANIFESTO_WORDS = MANIFESTO_TEXT.split(' ');
 
 const FILTER_OPTIONS: { id: CaseFilterTag; label: string }[] = [
   { id: 'all', label: `Все проекты (${DUAL_LAYER_CASES.length})` },
@@ -61,11 +64,25 @@ function AnimatedStatValue({ stat, active }: { stat: ManifestoStat; active: bool
   return <span className="tabular-nums">{display}</span>;
 }
 
+function getAsymmetricGridClass(total: number, idx: number): string {
+  if (total === 1) return 'lg:col-span-8';
+  if (total === 2) {
+    return idx === 0 ? 'lg:col-span-7' : 'lg:col-span-5 lg:mt-14';
+  }
+  const mod = idx % 4;
+  if (mod === 0) return 'lg:col-span-7';
+  if (mod === 1) return 'lg:col-span-5 lg:mt-14';
+  if (mod === 2) return 'lg:col-span-5';
+  return 'lg:col-span-7 lg:mt-14';
+}
+
 export function ManifestoCasesSection({ onSelectCase }: ManifestoCasesSectionProps) {
   const [activeTag, setActiveTag] = useState<CaseFilterTag>('all');
   const [countersTriggered, setCountersTriggered] = useState(false);
+  const [scrollReveal, setScrollReveal] = useState(0.28);
   const [failedImgs, setFailedImgs] = useState<Record<string, boolean>>({});
   const statsRef = useRef<HTMLDivElement | null>(null);
+  const manifestoRef = useRef<HTMLHeadingElement | null>(null);
 
   useEffect(() => {
     const el = statsRef.current;
@@ -86,6 +103,45 @@ export function ManifestoCasesSection({ onSelectCase }: ManifestoCasesSectionPro
     return () => obs.disconnect();
   }, []);
 
+  // Scroll-scrubbed word-by-word opacity progression (Emotion / Pitcher manifesto signature)
+  useEffect(() => {
+    const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) {
+      setScrollReveal(1);
+      return;
+    }
+
+    let rafId = 0;
+    const measure = () => {
+      rafId = 0;
+      const el = manifestoRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const vh = window.innerHeight || 900;
+      const start = vh * 0.88;
+      const end = vh * 0.26;
+      const raw = (start - rect.top) / Math.max(1, start - end);
+      const clamped = Math.max(0, Math.min(1, raw));
+      setScrollReveal(clamped);
+    };
+
+    const onScrollOrResize = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(measure);
+      }
+    };
+
+    measure();
+    window.addEventListener('scroll', onScrollOrResize, { passive: true });
+    window.addEventListener('resize', onScrollOrResize, { passive: true });
+
+    return () => {
+      window.removeEventListener('scroll', onScrollOrResize);
+      window.removeEventListener('resize', onScrollOrResize);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, []);
+
   const visibleCases = useMemo(
     () => filterCasesByTag(DUAL_LAYER_CASES, activeTag),
     [activeTag]
@@ -94,21 +150,42 @@ export function ManifestoCasesSection({ onSelectCase }: ManifestoCasesSectionPro
   return (
     <section
       id="cases"
-      className="grid-stone relative border-t border-black/10 py-20 text-[#111214] sm:py-28"
+      className="grid-stone relative border-t border-black/10 py-24 text-[#111214] sm:py-32"
     >
       <div className="mx-auto max-w-[1320px] px-4 sm:px-8">
-        {/* Part 1: Editorial Manifesto + Oversized Counters */}
-        <div className="grid grid-cols-1 gap-8 border-b border-black/12 pb-14 lg:grid-cols-12 lg:items-end">
-          <div className="lg:col-span-8">
-            <p className="font-mono-tech text-xs font-semibold text-[#0F766E]">
-              01 · Манифест и экономика бизнеса
+        {/* Part 1: Scroll-Scrubbed Editorial Manifesto + Oversized Counters */}
+        <div className="grid grid-cols-1 gap-10 border-b border-black/12 pb-16 lg:grid-cols-12 lg:items-end">
+          <div className="lg:col-span-9">
+            <p className="font-mono-tech text-xs tracking-[0.14em] text-[#555861]">
+              [ 01 ]
             </p>
-            <h2 className="heading-editorial mt-4 text-3xl font-extrabold text-[#111214] sm:text-5xl">
-              Дизайн без выручки ничего не стоит. Мы связываем скорость кода, трафик и отдел продаж.
+            <h2
+              ref={manifestoRef}
+              aria-label={MANIFESTO_TEXT}
+              className="heading-editorial mt-5 text-3xl font-extrabold leading-[1.02] tracking-tight text-[#111214] sm:text-5xl lg:text-6xl"
+            >
+              {MANIFESTO_WORDS.map((word, index) => {
+                const startStep = (index / MANIFESTO_WORDS.length) * 0.78;
+                const localProgress = Math.max(
+                  0,
+                  Math.min(1, (scrollReveal - startStep) / 0.22)
+                );
+                const opacity = 0.2 + localProgress * 0.8;
+                return (
+                  <span
+                    key={`${word}-${index}`}
+                    style={{ opacity }}
+                    className="inline-block transition-opacity duration-150 will-change-[opacity]"
+                  >
+                    {word}
+                    {index < MANIFESTO_WORDS.length - 1 ? '\u00A0' : ''}
+                  </span>
+                );
+              })}
             </h2>
           </div>
-          <div className="lg:col-span-4">
-            <p className="text-[15px] leading-relaxed text-[#4B4E57]">
+          <div className="lg:col-span-3">
+            <p className="text-sm leading-relaxed text-[#555861]">
               В компаниях Приморья бюджет сгорает не из-за «плохого рынка», а на стыке медленной CMS,
               неотслеженных источников и потерянных звонков.
             </p>
@@ -117,7 +194,7 @@ export function ManifestoCasesSection({ onSelectCase }: ManifestoCasesSectionPro
 
         <div
           ref={statsRef}
-          className="grid grid-cols-2 gap-6 border-b border-black/12 py-12 lg:grid-cols-4 lg:gap-10"
+          className="grid grid-cols-2 gap-8 border-b border-black/12 py-12 lg:grid-cols-4 lg:gap-10"
         >
           {MANIFESTO_STATS.map((stat) => (
             <div key={stat.id} className="space-y-2">
@@ -130,14 +207,14 @@ export function ManifestoCasesSection({ onSelectCase }: ManifestoCasesSectionPro
           ))}
         </div>
 
-        {/* Part 2: Editorial Case Gallery (Dual Visual + Business Results) */}
-        <div className="mt-16 flex flex-col gap-6 sm:mt-20 md:flex-row md:items-end md:justify-between">
+        {/* Part 2: Asymmetric Editorial Case Gallery (Pitcher Layout) */}
+        <div className="mt-20 flex flex-col gap-6 sm:mt-24 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="font-mono-tech text-xs font-semibold text-[#0F766E]">
-              02 · Витрина проектов Приморского края
+            <p className="font-mono-tech text-xs tracking-[0.14em] text-[#555861]">
+              [ 02 ]
             </p>
-            <h3 className="heading-editorial mt-3 text-3xl font-extrabold text-[#111214] sm:text-[2.65rem]">
-              Кейсы с двойным фокусом: продукт и экономика
+            <h3 className="heading-editorial mt-4 text-3xl font-extrabold tracking-tight text-[#111214] sm:text-5xl">
+              Продукт и экономика
             </h3>
           </div>
 
@@ -154,10 +231,10 @@ export function ManifestoCasesSection({ onSelectCase }: ManifestoCasesSectionPro
                   type="button"
                   aria-pressed={pressed}
                   onClick={() => setActiveTag(opt.id)}
-                  className={`min-h-[42px] rounded-xl px-4 py-2 text-xs font-semibold whitespace-nowrap transition-colors ${
+                  className={`min-h-[40px] border px-4 py-2 font-mono-tech text-[11px] uppercase tracking-[0.06em] whitespace-nowrap transition-colors ${
                     pressed
-                      ? 'bg-[#111214] text-[#F5F4F0]'
-                      : 'border border-black/15 bg-white/75 text-[#2C2E35] hover:border-black/35 hover:bg-white'
+                      ? 'border-[#111214] bg-[#111214] font-semibold text-[#F5F4F0]'
+                      : 'border-black/15 bg-transparent text-[#555861] hover:border-black/45 hover:text-[#111214]'
                   }`}
                 >
                   {opt.label}
@@ -167,27 +244,24 @@ export function ManifestoCasesSection({ onSelectCase }: ManifestoCasesSectionPro
           </div>
         </div>
 
-        <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-2">
-          {visibleCases.map((item, idx) => {
-            const isLeadFeatured = visibleCases.length % 2 === 1 && idx === 0;
-            return (
-              <article
-                key={item.id}
-                className={`group flex flex-col overflow-hidden rounded-2xl border border-black/10 bg-[#ECEAE2]/75 transition-[border-color,background-color] duration-200 hover:border-black/25 hover:bg-white ${
-                  isLeadFeatured ? 'lg:col-span-2 lg:grid lg:grid-cols-12' : ''
-                }`}
+        <div className="mt-14 grid grid-cols-1 gap-x-10 gap-y-16 lg:grid-cols-12">
+          {visibleCases.map((item, idx) => (
+            <article
+              key={item.id}
+              className={getAsymmetricGridClass(visibleCases.length, idx)}
+            >
+              <button
+                type="button"
+                onClick={() => {
+                  setFloatingCursorLabel(null);
+                  onSelectCase(item);
+                }}
                 onMouseEnter={() => setFloatingCursorLabel('Открыть кейс ↗')}
                 onMouseLeave={() => setFloatingCursorLabel(null)}
+                aria-label={`Открыть кейс: ${item.title}`}
+                className="group block w-full text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#111214]"
               >
-                {/* Layer 1: Clean Visual Media */}
-                <button
-                  type="button"
-                  onClick={() => onSelectCase(item)}
-                  aria-label={`Открыть кейс: ${item.title}`}
-                  className={`relative block overflow-hidden bg-[#191B20] text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
-                    isLeadFeatured ? 'aspect-[16/9] lg:col-span-7 lg:aspect-auto lg:min-h-[360px]' : 'aspect-[16/10] w-full'
-                  }`}
-                >
+                <div className="aspect-[16/10] w-full overflow-hidden rounded-sm bg-[#14161B]">
                   {!failedImgs[item.id] ? (
                     <img
                       src={item.imagePath}
@@ -197,73 +271,38 @@ export function ManifestoCasesSection({ onSelectCase }: ManifestoCasesSectionPro
                       onError={() =>
                         setFailedImgs((prev) => ({ ...prev, [item.id]: true }))
                       }
-                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                      className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
                     />
                   ) : (
-                    <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#14171F] to-[#0E0E10] p-8 font-mono-tech text-sm text-sky-400">
+                    <div className="flex h-full w-full items-center justify-center bg-[#14161B] p-8 font-mono-tech text-sm text-zinc-300">
                       {item.domain}
                     </div>
                   )}
-                  <div
-                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent"
-                    aria-hidden="true"
-                  />
-                  <div className="pointer-events-none absolute bottom-4 left-5 right-5 flex items-center justify-between font-mono-tech text-xs text-white/90">
-                    <span>{item.domain}</span>
-                    <span className="font-bold text-teal-300">{item.secondaryResult}</span>
-                  </div>
-                </button>
+                </div>
 
-                {/* Layer 2: Business Outcome & Entry to Dual-Mode Inspection */}
-                <div
-                  className={`flex flex-1 flex-col justify-between p-6 sm:p-8 ${
-                    isLeadFeatured ? 'lg:col-span-5' : ''
-                  }`}
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-3 font-mono-tech text-xs text-[#555861]">
-                      <span>{item.code}</span>
-                      <span>{item.location}</span>
+                {/* Minimal 2-Column Editorial Passport */}
+                <div className="mt-4 grid grid-cols-1 gap-3 border-t border-black/15 pt-4 sm:grid-cols-12 sm:items-baseline">
+                  <div className="sm:col-span-7">
+                    <div className="font-mono-tech text-[11px] tracking-[0.08em] text-[#555861]">
+                      {item.code} · {item.domain}
                     </div>
-
-                    <h4 className="mt-3 font-display text-xl font-extrabold leading-tight text-[#111214] sm:text-2xl">
-                      <button
-                        type="button"
-                        onClick={() => onSelectCase(item)}
-                        className="text-left transition-colors hover:text-[#2563EB]"
-                      >
-                        {item.title}
-                      </button>
+                    <h4 className="mt-1.5 font-display text-xl font-extrabold leading-tight tracking-tight text-[#111214] transition-colors group-hover:text-[#2563EB] sm:text-2xl">
+                      {item.title}
                     </h4>
-
-                    <p className="mt-3 text-sm leading-relaxed text-[#4B4E57]">
-                      {item.economics.summary}
-                    </p>
                   </div>
 
-                  <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-black/10 pt-5">
-                    <div>
-                      <div className="font-mono-tech text-[11px] text-[#555861]">
-                        Главный итог
-                      </div>
-                      <div className="font-display text-lg font-extrabold text-[#111214] tabular-nums">
-                        {item.primaryResult}
-                      </div>
+                  <div className="sm:col-span-5 sm:text-right">
+                    <div className="font-display text-lg font-extrabold tracking-tight text-[#111214] tabular-nums sm:text-xl">
+                      {item.primaryResult}
                     </div>
-
-                    <button
-                      type="button"
-                      onClick={() => onSelectCase(item)}
-                      className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#111214] px-4 py-2.5 text-xs font-semibold text-[#F5F4F0] whitespace-nowrap transition-colors hover:bg-[#2563EB]"
-                    >
-                      <span>Продукт и экономика</span>
-                      <ArrowUpRight size={15} aria-hidden="true" />
-                    </button>
+                    <div className="mt-1 font-mono-tech text-xs text-[#555861]">
+                      {item.location} · {item.secondaryResult}
+                    </div>
                   </div>
                 </div>
-              </article>
-            );
-          })}
+              </button>
+            </article>
+          ))}
         </div>
       </div>
     </section>

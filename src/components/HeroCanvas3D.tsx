@@ -12,13 +12,16 @@ export interface HeroInteractionState {
   nx: number;
   ny: number;
   targetMorph: number;
+  targetLeftReveal: number;
+  targetRightReveal: number;
   pullEnergy: number;
   dragRotY: number;
   dragRotX: number;
+  portalProgress: number;
 }
 
 interface HeroCanvas3DProps {
-  focusSide: SculptureMode;
+  focusSide: SculptureMode | null;
   interactionRef: MutableRefObject<HeroInteractionState>;
 }
 
@@ -44,9 +47,21 @@ export function HeroCanvas3D({ focusSide, interactionRef }: HeroCanvas3DProps) {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const [fallbackActive, setFallbackActive] = useState(false);
 
-  // Sync focusSide prop cleanly into mutable ref without tearing down WebGL context
+  // Sync hover/active focusSide into smooth independent left/right reveal targets
   useEffect(() => {
-    interactionRef.current.targetMorph = focusSide === 'marketing' ? 1 : 0;
+    const st = interactionRef.current;
+    if (focusSide === 'sites') {
+      st.targetMorph = 0;
+      st.targetLeftReveal = 1;
+      st.targetRightReveal = 0;
+    } else if (focusSide === 'marketing') {
+      st.targetMorph = 1;
+      st.targetLeftReveal = 0;
+      st.targetRightReveal = 1;
+    } else {
+      st.targetLeftReveal = 0;
+      st.targetRightReveal = 0;
+    }
   }, [focusSide, interactionRef]);
 
   useEffect(() => {
@@ -62,6 +77,7 @@ export function HeroCanvas3D({ focusSide, interactionRef }: HeroCanvas3DProps) {
       renderer = new THREE.WebGLRenderer({
         antialias: !isSoftwareGl,
         alpha: true,
+        preserveDrawingBuffer: isSoftwareGl,
         powerPreference: 'high-performance',
       });
     } catch {
@@ -71,7 +87,7 @@ export function HeroCanvas3D({ focusSide, interactionRef }: HeroCanvas3DProps) {
 
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.2;
+    renderer.toneMappingExposure = 1.08;
     renderer.setPixelRatio(
       isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2)
     );
@@ -85,47 +101,46 @@ export function HeroCanvas3D({ focusSide, interactionRef }: HeroCanvas3DProps) {
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 50);
-    camera.position.set(0, 0.05, 8.2);
+    const getBaseFov = (w: number) => (w < 640 ? 55 : 45);
+    let currentBaseFov = getBaseFov(width);
+    const camera = new THREE.PerspectiveCamera(currentBaseFov, width / height, 0.1, 60);
+    camera.position.set(0, 0.14, 9.5);
 
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
     const roomEnv = new RoomEnvironment();
     const envTarget = pmremGenerator.fromScene(roomEnv, 0.04);
     scene.environment = envTarget.texture;
-    scene.environmentIntensity = 0.24;
+    scene.environmentIntensity = 0.75;
     roomEnv.dispose();
     pmremGenerator.dispose();
 
-    // High-contrast 3-Point Obsidian Studio Lighting so every low-poly triangle has distinct light/shadow planes
-    const hemiLight = new THREE.HemisphereLight(0x60a5fa, 0x020305, 0.48);
-    scene.add(hemiLight);
-
-    const keyLight = new THREE.DirectionalLight(0xe0f2fe, 2.35);
-    keyLight.position.set(3.2, 5.4, 5.5);
+    // Sculptural three-point studio lighting: bright key, clean rim, subtle cobalt bounce
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.8);
+    keyLight.position.set(3.8, 5.2, 5.8);
     scene.add(keyLight);
 
-    const rimCobalt = new THREE.DirectionalLight(0x2563eb, 3.1);
-    rimCobalt.position.set(-6.2, 2.8, -3.5);
-    scene.add(rimCobalt);
+    const rimLight = new THREE.DirectionalLight(0xe2e8f0, 2.2);
+    rimLight.position.set(-5.4, 3.0, -4.0);
+    scene.add(rimLight);
 
-    const rimTeal = new THREE.DirectionalLight(0x14b8a6, 2.9);
-    rimTeal.position.set(6.0, -2.5, -3.0);
-    scene.add(rimTeal);
+    const underBounceLight = new THREE.DirectionalLight(0x2563eb, 0.65);
+    underBounceLight.position.set(0.5, -5.5, 2.6);
+    scene.add(underBounceLight);
 
     const sculptureGroup = new THREE.Group();
     scene.add(sculptureGroup);
 
-    // Sharp beveled low-poly triangular origami shard geometry
+    // Faceted sculptural plates forming white/black Yin-Yang mosaic and dragon armor
     const shardGeo = new THREE.TetrahedronGeometry(1.0, 0);
-    shardGeo.scale(1.15, 0.68, 0.42);
+    shardGeo.scale(1.26, 0.42, 0.16);
     shardGeo.computeVertexNormals();
 
     const shardMat = new THREE.MeshPhysicalMaterial({
       color: 0xffffff,
-      metalness: 0.44,
-      roughness: 0.22,
-      clearcoat: 0.88,
-      clearcoatRoughness: 0.14,
+      metalness: 0.45,
+      roughness: 0.34,
+      clearcoat: 0.85,
+      clearcoatRoughness: 0.18,
       flatShading: true,
     });
 
@@ -140,41 +155,37 @@ export function HeroCanvas3D({ focusSide, interactionRef }: HeroCanvas3DProps) {
     const shardPairs = generateDualSculpturePairs(SHARD_COUNT);
     sculptureGroup.add(shardMesh);
 
-    // Subtle deep atmospheric star/dust field behind shards
-    const DUST_COUNT = 120;
-    const dustPositions = new Float32Array(DUST_COUNT * 3);
-    for (let i = 0; i < DUST_COUNT; i++) {
-      dustPositions[i * 3] = (((i * 37) % 100) / 100 - 0.5) * 14;
-      dustPositions[i * 3 + 1] = (((i * 73) % 100) / 100 - 0.5) * 8;
-      dustPositions[i * 3 + 2] = -2 - ((i * 19) % 40) * 0.1;
-    }
-    const dustGeo = new THREE.BufferGeometry();
-    dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPositions, 3));
-    const dustMat = new THREE.PointsMaterial({
-      color: 0x38bdf8,
-      size: 0.032,
-      transparent: true,
-      opacity: 0.42,
-    });
-    const dustPoints = new THREE.Points(dustGeo, dustMat);
-    scene.add(dustPoints);
-
     if (!isSoftwareGl) {
       renderer.compile(scene, camera);
     }
 
+    let scrollProgress = Math.min(1.2, Math.max(0, window.scrollY / Math.max(window.innerHeight, 600)));
+    const onScroll = () => {
+      scrollProgress = Math.min(1.2, Math.max(0, window.scrollY / Math.max(window.innerHeight, 600)));
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+
     let currentMorph = interactionRef.current.targetMorph;
+    let currentLeftReveal = interactionRef.current.targetLeftReveal;
+    let currentRightReveal = interactionRef.current.targetRightReveal;
     let currentPull = 0;
+    let currentPortal = interactionRef.current.portalProgress || 0;
     let isVisible = true;
     let disposed = false;
     let frameId = 0;
     let lastTime = performance.now();
-    let elapsed = 0;
+    let elapsed = 0.6;
 
     function afterDraw(cb: () => void) {
       const gl = renderer.getContext() as WebGL2RenderingContext;
+      const st = interactionRef.current;
+      const isAnimating =
+        st.portalProgress > 0.001 ||
+        Math.abs(currentLeftReveal - st.targetLeftReveal) > 0.015 ||
+        Math.abs(currentRightReveal - st.targetRightReveal) > 0.015;
+      const delayMs = isAnimating ? 20 : 85;
       if (!gl || typeof gl.fenceSync !== 'function') {
-        frameId = window.setTimeout(cb, 80);
+        frameId = window.setTimeout(cb, delayMs);
         return;
       }
       const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
@@ -186,51 +197,95 @@ export function HeroCanvas3D({ focusSide, interactionRef }: HeroCanvas3DProps) {
         }
         const state = sync && gl.getSyncParameter(sync, gl.SYNC_STATUS);
         if (state === gl.UNSIGNALED) {
-          frameId = window.setTimeout(poll, 5);
+          frameId = window.setTimeout(poll, 4);
         } else {
           if (sync) gl.deleteSync(sync);
-          frameId = window.setTimeout(cb, 80);
+          frameId = window.setTimeout(cb, delayMs);
         }
       };
-      frameId = window.setTimeout(poll, 5);
+      frameId = window.setTimeout(poll, 4);
     }
 
     const renderSingleFrame = (dt: number) => {
       elapsed += dt;
       const st = interactionRef.current;
 
-      currentMorph = THREE.MathUtils.damp(currentMorph, st.targetMorph, 7.2, dt);
-      currentPull = THREE.MathUtils.damp(currentPull, st.pullEnergy, 7.5, dt);
-      st.pullEnergy = THREE.MathUtils.damp(st.pullEnergy, 0, 4.0, dt);
-
-      // Keep active sculpture centered inside portrait mobile viewports (aspect < 1)
-      const isPortrait = camera.aspect < 1;
-      const portraitScale = isPortrait ? 0.68 : 1;
-      const portraitOffset = isPortrait
-        ? -(THREE.MathUtils.lerp(-1.75, 1.75, currentMorph) * portraitScale)
-        : 0;
-
-      sculptureGroup.scale.setScalar(
-        THREE.MathUtils.damp(sculptureGroup.scale.x, portraitScale, 6, dt)
+      // Deliberately slower, majestic assembly and union damping (~1.2s smooth crystallization)
+      currentMorph = THREE.MathUtils.damp(currentMorph, st.targetMorph, 3.2, dt);
+      currentLeftReveal = THREE.MathUtils.damp(
+        currentLeftReveal,
+        st.targetLeftReveal,
+        st.targetLeftReveal > currentLeftReveal ? 2.1 : 2.8,
+        dt
       );
-      sculptureGroup.position.x = THREE.MathUtils.damp(
-        sculptureGroup.position.x,
-        portraitOffset,
-        7.2,
+      currentRightReveal = THREE.MathUtils.damp(
+        currentRightReveal,
+        st.targetRightReveal,
+        st.targetRightReveal > currentRightReveal ? 2.1 : 2.8,
+        dt
+      );
+      currentPull = THREE.MathUtils.damp(currentPull, st.pullEnergy, 6.0, dt);
+      st.pullEnergy = THREE.MathUtils.damp(st.pullEnergy, 0, 3.5, dt);
+
+      // Direct sync during active portal timeline so Stage 2 360-orbit finishes cleanly right at p=0.68
+      if (st.portalProgress > 0) {
+        currentPortal = st.portalProgress;
+      } else {
+        currentPortal = THREE.MathUtils.damp(currentPortal, 0, 8, dt);
+      }
+
+      // Stage 3 Camera Fly-Through: open gate & enter only after dragon completes full circle (0.68..1.0)
+      const flyT = THREE.MathUtils.clamp((currentPortal - 0.68) / 0.32, 0, 1);
+      const easeInCubic = flyT * flyT * flyT;
+      const restingCamZ = 9.5 + scrollProgress * 4.4;
+      const targetCamZ = THREE.MathUtils.lerp(restingCamZ, 1.8, easeInCubic);
+
+      camera.position.z =
+        flyT > 0.001
+          ? targetCamZ
+          : THREE.MathUtils.damp(camera.position.z, restingCamZ, 6.0, dt);
+
+      const targetFov = THREE.MathUtils.lerp(currentBaseFov, currentBaseFov + 16, easeInCubic);
+      if (Math.abs(camera.fov - targetFov) > 0.04) {
+        camera.fov = targetFov;
+        camera.updateProjectionMatrix();
+      }
+
+      sculptureGroup.position.y = THREE.MathUtils.damp(
+        sculptureGroup.position.y,
+        scrollProgress * 0.65 * (1 - currentPortal),
+        6.0,
+        dt
+      );
+      sculptureGroup.rotation.z = THREE.MathUtils.damp(
+        sculptureGroup.rotation.z,
+        -scrollProgress * 0.14 * (1 - currentPortal),
+        6.0,
         dt
       );
 
-      // Gentle camera/sculpture response to pointer & drag
+      const isPortrait = camera.aspect < 1;
+      const portraitScale = isPortrait ? THREE.MathUtils.lerp(0.68, 0.9, currentPortal) : 1;
+      sculptureGroup.scale.setScalar(
+        THREE.MathUtils.damp(sculptureGroup.scale.x, portraitScale, 6, dt)
+      );
+
+      // Cursor tilt + 3D banking during Dragon Ouroboros 360-degree sweep (0.28..0.68)
+      const pointerDamp = 1 - Math.min(1, currentPortal * 1.4);
+      const orbitPhase = THREE.MathUtils.clamp((currentPortal - 0.28) / 0.4, 0, 1);
+      const orbitBankY = Math.sin(orbitPhase * Math.PI * 2) * 0.22;
+      const orbitBankX = Math.sin(orbitPhase * Math.PI) * 0.14;
+
       sculptureGroup.rotation.y = THREE.MathUtils.damp(
         sculptureGroup.rotation.y,
-        st.nx * 0.24 + st.dragRotY,
-        4.5,
+        (st.nx * 0.22 + st.dragRotY) * pointerDamp + scrollProgress * 0.24 + orbitBankY,
+        4.8,
         dt
       );
       sculptureGroup.rotation.x = THREE.MathUtils.damp(
         sculptureGroup.rotation.x,
-        -st.ny * 0.16 + st.dragRotX,
-        4.5,
+        (-st.ny * 0.15 + st.dragRotX) * pointerDamp + orbitBankX,
+        4.8,
         dt
       );
 
@@ -241,16 +296,24 @@ export function HeroCanvas3D({ focusSide, interactionRef }: HeroCanvas3DProps) {
           elapsed,
           st.nx,
           st.ny,
-          currentPull
+          currentPull,
+          currentPortal,
+          currentLeftReveal,
+          currentRightReveal
         );
 
         _dummyObj.position.set(res.pos[0], res.pos[1], res.pos[2]);
-        _dummyObj.rotation.set(res.rot[0], res.rot[1], res.rot[2]);
+        _dummyObj.quaternion.set(res.quat[0], res.quat[1], res.quat[2], res.quat[3]);
         _dummyObj.scale.set(res.scale[0], res.scale[1], res.scale[2]);
         _dummyObj.updateMatrix();
         shardMesh.setMatrixAt(i, _dummyObj.matrix);
 
-        _tempColor.setRGB(res.color[0], res.color[1], res.color[2]);
+        const boost = 1.05;
+        _tempColor.setRGB(
+          res.color[0] * boost,
+          res.color[1] * boost,
+          res.color[2] * boost
+        );
         shardMesh.setColorAt(i, _tempColor);
       }
 
@@ -258,9 +321,6 @@ export function HeroCanvas3D({ focusSide, interactionRef }: HeroCanvas3DProps) {
       if (shardMesh.instanceColor) {
         shardMesh.instanceColor.needsUpdate = true;
       }
-
-      dustPoints.rotation.y = st.nx * 0.05;
-      dustPoints.rotation.x = -st.ny * 0.03;
 
       renderer.render(scene, camera);
     };
@@ -311,17 +371,16 @@ export function HeroCanvas3D({ focusSide, interactionRef }: HeroCanvas3DProps) {
       if (!container || disposed) return;
       const w = Math.max(container.clientWidth, 280);
       const h = Math.max(container.clientHeight, 280);
+      currentBaseFov = getBaseFov(w);
       camera.aspect = w / h;
-      camera.fov = w < 640 ? 52 : 42;
+      camera.fov = currentBaseFov;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
-      if (prefersReduced) {
-        renderSingleFrame(0);
-      }
+      renderSingleFrame(0);
     };
     window.addEventListener('resize', onResize);
 
-    // Draw initial assembled frame synchronously
+    // Draw initial clean blank canvas synchronously (scales = 0 while hoverSide === null)
     renderSingleFrame(0.016);
     if (!prefersReduced) {
       if (isSoftwareGl) {
@@ -335,12 +394,11 @@ export function HeroCanvas3D({ focusSide, interactionRef }: HeroCanvas3DProps) {
       disposed = true;
       window.cancelAnimationFrame(frameId);
       window.clearTimeout(frameId);
+      window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onResize);
       observer?.disconnect();
       shardGeo.dispose();
       shardMat.dispose();
-      dustGeo.dispose();
-      dustMat.dispose();
       envTarget.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === container) {
@@ -352,13 +410,13 @@ export function HeroCanvas3D({ focusSide, interactionRef }: HeroCanvas3DProps) {
   if (fallbackActive) {
     return (
       <div className="flex h-full w-full items-center justify-center">
-        <div
-          className={`h-64 w-64 rounded-full blur-2xl transition-transform duration-700 ${
-            focusSide === 'sites'
-              ? '-translate-x-24 bg-sky-500/25'
-              : 'translate-x-24 bg-teal-500/25'
-          }`}
-        />
+        {focusSide && (
+          <div
+            className={`h-64 w-64 rounded-full bg-white/10 blur-3xl transition-transform duration-700 ${
+              focusSide === 'sites' ? '-translate-x-24' : 'translate-x-24'
+            }`}
+          />
+        )}
       </div>
     );
   }
