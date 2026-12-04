@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ApproachStandardsSection } from './components/ApproachStandardsSection';
-import { BentoCapabilitiesSection } from './components/BentoCapabilitiesSection';
 import { CaseTransitionModal } from './components/CaseTransitionModal';
 import { ConfiguratorLeadSection } from './components/ConfiguratorLeadSection';
 import { CookieBanner } from './components/CookieBanner';
 import { CustomCursor, setFloatingCursorLabel } from './components/CustomCursor';
+import { DirectionBridgeSection } from './components/DirectionBridgeSection';
+import { DirectionHubPage } from './components/DirectionHubPage';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
@@ -18,9 +18,19 @@ import {
   initYandexMetrikaDeferred,
   saveCookieConsent,
 } from './utils/analytics';
+import {
+  getDirectionHash,
+  parseDirectionFromHash,
+  SiteDirectionView,
+} from './utils/directionRouting';
 import { mountInertiaScroll } from './utils/inertiaScroll';
 
 export default function App() {
+  const [activeDirection, setActiveDirection] = useState<SiteDirectionView>(() => {
+    if (typeof window === 'undefined') return 'overview';
+    return parseDirectionFromHash(window.location.hash);
+  });
+
   const [selectedCase, setSelectedCase] = useState<DualLayerCase | null>(() => {
     if (typeof window === 'undefined') return null;
     const match = window.location.hash.match(/^#case=([a-z0-9-]+)$/i);
@@ -30,6 +40,15 @@ export default function App() {
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const [externalNote, setExternalNote] = useState('');
   const [externalNoteNonce, setExternalNoteNonce] = useState(0);
+  const [presetDirection, setPresetDirection] = useState<'sites' | 'marketing' | null>(() => {
+    if (typeof window === 'undefined') return null;
+    const initialDir = parseDirectionFromHash(window.location.hash);
+    return initialDir === 'overview' ? null : initialDir;
+  });
+  const [presetNonce, setPresetNonce] = useState<number>(() => {
+    if (typeof window === 'undefined') return 0;
+    return parseDirectionFromHash(window.location.hash) === 'overview' ? 0 : 1;
+  });
   const [cookieConsent, setCookieConsent] = useState<CookieConsentStatus>(() =>
     getSavedCookieConsent()
   );
@@ -56,20 +75,64 @@ export default function App() {
     );
   }, []);
 
-  // Sync #case=<id> hash navigation
+  // Sync #sites, #marketing, and #case=<id> hash navigation
   useEffect(() => {
     const onHashChange = () => {
-      const match = window.location.hash.match(/^#case=([a-z0-9-]+)$/i);
-      if (match) {
-        const found = DUAL_LAYER_CASES.find((c) => c.id === match[1]) ?? null;
+      const hash = window.location.hash;
+      const caseMatch = hash.match(/^#case=([a-z0-9-]+)$/i);
+      if (caseMatch) {
+        const found = DUAL_LAYER_CASES.find((c) => c.id === caseMatch[1]) ?? null;
         setSelectedCase(found);
-      } else if (selectedCase) {
+        return;
+      }
+      if (selectedCase) {
         setSelectedCase(null);
+      }
+      const nextDir = parseDirectionFromHash(hash);
+      setActiveDirection(nextDir);
+      if (nextDir === 'sites' || nextDir === 'marketing') {
+        setPresetDirection(nextDir);
+        setPresetNonce((n) => n + 1);
       }
     };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
   }, [selectedCase]);
+
+  const handleSelectDirection = useCallback((view: SiteDirectionView, anchor?: string) => {
+    setFloatingCursorLabel(null);
+    setActiveDirection(view);
+
+    const nextHash =
+      view === 'overview' && anchor ? `#${anchor}` : getDirectionHash(view);
+    try {
+      window.history.replaceState(null, '', nextHash);
+    } catch {
+      // Ignore restricted history state
+    }
+
+    if (view === 'sites' || view === 'marketing') {
+      setPresetDirection(view);
+      setPresetNonce((n) => n + 1);
+    }
+
+    window.requestAnimationFrame(() => {
+      if (anchor && anchor !== 'top') {
+        const el = document.getElementById(anchor);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth' });
+          return;
+        }
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }, []);
+
+  const handleApplyDirectionPreset = useCallback((dir: 'sites' | 'marketing') => {
+    setPresetDirection(dir);
+    setPresetNonce((n) => n + 1);
+    document.getElementById('lead-form')?.scrollIntoView({ behavior: 'smooth' });
+  }, []);
 
   const handleSelectCase = useCallback((item: DualLayerCase) => {
     setFloatingCursorLabel(null);
@@ -84,13 +147,15 @@ export default function App() {
   const handleCloseCase = useCallback(() => {
     setSelectedCase(null);
     if (window.location.hash.startsWith('#case=')) {
+      const fallbackHash =
+        activeDirection === 'overview' ? '#cases' : getDirectionHash(activeDirection);
       try {
-        window.history.replaceState(null, '', '#cases');
+        window.history.replaceState(null, '', fallbackHash);
       } catch {
         // Ignore restricted history state
       }
     }
-  }, []);
+  }, [activeDirection]);
 
   const handleApplyCaseToProject = useCallback((item: DualLayerCase) => {
     setSelectedCase(null);
@@ -134,16 +199,32 @@ export default function App() {
         />
       </div>
 
-      <Header />
+      <Header
+        activeDirection={activeDirection}
+        onSelectDirection={handleSelectDirection}
+      />
 
       <main>
-        <HeroSection />
-        <ManifestoCasesSection onSelectCase={handleSelectCase} />
-        <BentoCapabilitiesSection />
-        <ApproachStandardsSection />
+        {activeDirection === 'overview' ? (
+          <>
+            <HeroSection onSelectDirection={handleSelectDirection} />
+            <ManifestoCasesSection onSelectCase={handleSelectCase} />
+            <DirectionBridgeSection onSelectDirection={handleSelectDirection} />
+          </>
+        ) : (
+          <DirectionHubPage
+            direction={activeDirection}
+            onSelectDirection={handleSelectDirection}
+            onSelectCase={handleSelectCase}
+            onApplyDirectionPreset={handleApplyDirectionPreset}
+          />
+        )}
+
         <ConfiguratorLeadSection
           externalNote={externalNote}
           externalNoteNonce={externalNoteNonce}
+          presetDirection={presetDirection}
+          presetNonce={presetNonce}
           onOpenPrivacy={() => setPrivacyOpen(true)}
         />
       </main>
@@ -151,6 +232,7 @@ export default function App() {
       <Footer
         onOpenPrivacyPolicy={() => setPrivacyOpen(true)}
         onResetCookies={handleResetCookies}
+        onSelectDirection={handleSelectDirection}
       />
 
       <CaseTransitionModal

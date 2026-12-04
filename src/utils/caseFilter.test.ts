@@ -6,10 +6,11 @@ const SAMPLE_CASES: CaseItem[] = [
   { id: 'case-01', tags: ['site-traffic', 'calltracking'] },
   { id: 'case-02', tags: ['site-traffic', 'calltracking'] },
   { id: 'case-03', tags: ['site-traffic', 'b2b'] },
+  { id: 'case-04', tags: ['site-traffic'] },
 ];
 
 test('returns all cases when activeTag is all', () => {
-  assert.equal(filterCasesByTag(SAMPLE_CASES, 'all').length, 3);
+  assert.equal(filterCasesByTag(SAMPLE_CASES, 'all').length, 4);
 });
 
 test('filters calltracking cases accurately', () => {

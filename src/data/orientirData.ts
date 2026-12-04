@@ -1,5 +1,6 @@
 import caseAutoserviceImg from '../assets/images/case_autoservice_bay_1796104297043.jpg';
 import caseClinicImg from '../assets/images/case_clinic_interior_1796104298790.jpg';
+import caseMmcBarberImg from '../assets/images/case_mmc_barber_interior.webp';
 import caseMachineryImg from '../assets/images/case_port_machinery_1796104299651.jpg';
 import { CaseFilterTag } from '../utils/caseFilter';
 
@@ -27,8 +28,10 @@ export interface ManifestoStat {
 export interface DualLayerCase {
   id: string;
   tags: Exclude<CaseFilterTag, 'all'>[];
+  directions: ('sites' | 'marketing')[];
   code: string;
   domain: string;
+  liveUrl?: string;
   location: string;
   title: string;
   imagePath: string;
@@ -173,6 +176,7 @@ export const DUAL_LAYER_CASES: DualLayerCase[] = [
   {
     id: 'nakhodka-autoservice',
     tags: ['site-traffic', 'calltracking'],
+    directions: ['sites', 'marketing'],
     code: 'CASE 01 / АВТОСЕРВИС',
     domain: 'auto-service-nakhodka.ru',
     location: 'Находка · NDA',
@@ -217,6 +221,7 @@ export const DUAL_LAYER_CASES: DualLayerCase[] = [
   {
     id: 'vladivostok-clinic',
     tags: ['site-traffic', 'calltracking'],
+    directions: ['sites', 'marketing'],
     code: 'CASE 02 / МЕДИЦИНА',
     domain: 'clinic-vl.ru',
     location: 'Владивосток · NDA',
@@ -261,6 +266,7 @@ export const DUAL_LAYER_CASES: DualLayerCase[] = [
   {
     id: 'dv-machinery-b2b',
     tags: ['site-traffic', 'b2b'],
+    directions: ['sites', 'marketing'],
     code: 'CASE 03 / B2B СПЕЦТЕХНИКА',
     domain: 'spectech-dv.ru',
     location: 'Приморский край · ООО и ЭДО',
@@ -300,6 +306,52 @@ export const DUAL_LAYER_CASES: DualLayerCase[] = [
       text: 'Для наших корпоративных заказчиков скорость сайта и отсутствие претензий службы безопасности к зарубежным скриптам стали реальным конкурентным преимуществом.',
       author: 'Коммерческий директор (NDA)',
       role: 'Приморский край · Поставки по ДФО',
+    },
+  },
+  {
+    id: 'nakhodka-barbershop-mmc',
+    tags: ['site-traffic'],
+    directions: ['sites'],
+    code: 'CASE 04 / БАРБЕРШОП MMC',
+    domain: 'vladimirandreevich2209-rgb.github.io/barber',
+    liveUrl: 'https://vladimirandreevich2209-rgb.github.io/barber/',
+    location: 'Находка · ул. Комсомольская, 32Б',
+    title: 'MMC Барбершоп by Marina Bazhinova — флагманский сайт и онлайн-запись',
+    imagePath: caseMmcBarberImg,
+    imageAlt: 'Зал MMC Барбершоп в Находке — редакционный интерфейс, мастера и запись в YClients',
+    primaryResult: '★ 5.0 · 543+ отзыва',
+    secondaryResult: 'Стандарт А · YClients',
+    product: {
+      summary:
+        'Спроектировали атмосферный сайт мужского пространства в Находке на быстрой статике: прайс-навигатор по категориям, фильтр 6 барберов по специализациям, лайтбокс работ и прямая запись в YClients без сбора ПДн на домене.',
+      stack: ['Статика Zero-CDN', 'Стандарт А 152-ФЗ', 'Фильтр 6 мастеров', 'Интеграция YClients'],
+      metrics: [
+        { label: 'Стандарт РКН', value: '0 форм ПДн' },
+        { label: 'Рейтинг зала', value: '★ 5.0 (543+)' },
+        { label: 'Профили мастеров', value: '6 барберов' },
+      ],
+      highlights: [
+        'Фильтрация команды из 6 мастеров по специализации (фейд, борода и бритьё, сложные формы) и модальные карточки профилей',
+        'Трёхуровневый прайс-лист (стрижки, королевское бритьё, комплексы) с прямым переходом на свободные окна в YClients',
+        'Полный отказ от форм сбора ПДн на сайте: запись уходит в защищённый YClients, Telegram, VK, MAX и навигатор маршрута',
+      ],
+    },
+    economics: {
+      summary:
+        'Сайт выступает точкой доверия и маршрутизации трафика: гости за 1 клик выбирают нужного барбера, видят реальный чек и переходят сразу к свободному времени в YClients.',
+      funnel: [
+        { stage: 'Запись в YClients', before: 'Поиск в соцсетях', after: '1 клик с карточки мастера', delta: 'Прямой поток' },
+        { stage: 'Сбор ПДн на сайте', before: 'Риск по 152-ФЗ', after: '0 форм (Стандарт А)', delta: '100% комплаенс' },
+        { stage: 'Доверие (отзывы)', before: 'Разрозненно', after: '★ 5.0 · 543+ отзыва', delta: 'Высокий чек' },
+      ],
+      cplDelta: 'Прямой переход в YClients без потерь',
+      dealCycle: 'Выбор мастера и слота < 45 сек',
+      romi: 'Полный апгрейд упаковки зала',
+    },
+    quote: {
+      text: 'Проект опубликован в живом портфолио с отметкой разработки ОРИЕНТИР — можно открыть рабочий сайт, протестировать фильтры мастеров и сценарий записи.',
+      author: 'MMC Барбершоп by Marina Bazhinova',
+      role: 'г. Находка · ул. Комсомольская, 32Б',
     },
   },
 ];

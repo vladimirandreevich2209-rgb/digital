@@ -9,9 +9,13 @@ import {
   SituationId,
 } from '../utils/tariffConfigurator';
 
+import { DIRECTION_CONTENT } from '../data/directionData';
+
 interface ConfiguratorLeadSectionProps {
   externalNote: string;
   externalNoteNonce: number;
+  presetDirection?: 'sites' | 'marketing' | null;
+  presetNonce?: number;
   onOpenPrivacy: () => void;
 }
 
@@ -27,6 +31,8 @@ const CHANNEL_BUTTONS: { id: ChannelId; label: string }[] = [
 export function ConfiguratorLeadSection({
   externalNote,
   externalNoteNonce,
+  presetDirection = null,
+  presetNonce = 0,
   onOpenPrivacy,
 }: ConfiguratorLeadSectionProps) {
   const [situation, setSituation] = useState<SituationId>('no_site');
@@ -51,6 +57,14 @@ export function ConfiguratorLeadSection({
       setMessage(externalNote);
     }
   }, [externalNote, externalNoteNonce]);
+
+  useEffect(() => {
+    if (presetNonce > 0 && presetDirection) {
+      const cfg = DIRECTION_CONTENT[presetDirection];
+      setChannels(cfg.presetChannels);
+      setSituation(cfg.presetSituation);
+    }
+  }, [presetDirection, presetNonce]);
 
   const recommendation = useMemo(
     () =>

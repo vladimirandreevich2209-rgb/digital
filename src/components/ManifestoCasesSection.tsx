@@ -14,7 +14,7 @@ interface ManifestoCasesSectionProps {
 }
 
 const FILTER_OPTIONS: { id: CaseFilterTag; label: string }[] = [
-  { id: 'all', label: 'Все проекты (3)' },
+  { id: 'all', label: `Все проекты (${DUAL_LAYER_CASES.length})` },
   { id: 'site-traffic', label: 'Сайты 152-ФЗ и трафик' },
   { id: 'calltracking', label: 'Коллтрекинг и звонки' },
   { id: 'b2b', label: 'B2B и ЭДО' },
@@ -169,7 +169,7 @@ export function ManifestoCasesSection({ onSelectCase }: ManifestoCasesSectionPro
 
         <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-2">
           {visibleCases.map((item, idx) => {
-            const isLeadFeatured = activeTag === 'all' && idx === 0;
+            const isLeadFeatured = visibleCases.length % 2 === 1 && idx === 0;
             return (
               <article
                 key={item.id}
@@ -227,7 +227,13 @@ export function ManifestoCasesSection({ onSelectCase }: ManifestoCasesSectionPro
                     </div>
 
                     <h4 className="mt-3 font-display text-xl font-extrabold leading-tight text-[#111214] sm:text-2xl">
-                      {item.title}
+                      <button
+                        type="button"
+                        onClick={() => onSelectCase(item)}
+                        className="text-left transition-colors hover:text-[#2563EB]"
+                      >
+                        {item.title}
+                      </button>
                     </h4>
 
                     <p className="mt-3 text-sm leading-relaxed text-[#4B4E57]">

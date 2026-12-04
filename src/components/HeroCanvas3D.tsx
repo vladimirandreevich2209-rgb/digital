@@ -1,9 +1,29 @@
-import { useEffect, useRef, useState } from 'react';
+import { MutableRefObject, useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import {
+  evaluateShardTransform,
+  generateDualSculpturePairs,
+  SculptureMode,
+  SHARD_COUNT,
+} from '../utils/sculptureTargets';
+
+export interface HeroInteractionState {
+  nx: number;
+  ny: number;
+  targetMorph: number;
+  pullEnergy: number;
+  dragRotY: number;
+  dragRotX: number;
+}
+
+interface HeroCanvas3DProps {
+  focusSide: SculptureMode;
+  interactionRef: MutableRefObject<HeroInteractionState>;
+}
 
 const _dummyObj = new THREE.Object3D();
-const _targetScale = new THREE.Vector3(1, 1, 1);
+const _tempColor = new THREE.Color();
 
 function detectSoftwareWebGL(): boolean {
   try {
@@ -20,9 +40,14 @@ function detectSoftwareWebGL(): boolean {
   }
 }
 
-export function HeroCanvas3D() {
+export function HeroCanvas3D({ focusSide, interactionRef }: HeroCanvas3DProps) {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const [fallbackActive, setFallbackActive] = useState(false);
+
+  // Sync focusSide prop cleanly into mutable ref without tearing down WebGL context
+  useEffect(() => {
+    interactionRef.current.targetMorph = focusSide === 'marketing' ? 1 : 0;
+  }, [focusSide, interactionRef]);
 
   useEffect(() => {
     const container = mountRef.current;
@@ -46,7 +71,7 @@ export function HeroCanvas3D() {
 
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
+    renderer.toneMappingExposure = 1.2;
     renderer.setPixelRatio(
       isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2)
     );
@@ -60,134 +85,86 @@ export function HeroCanvas3D() {
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(36, width / height, 0.1, 50);
-    camera.position.set(0, 0.18, 6.8);
+    const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 50);
+    camera.position.set(0, 0.05, 8.2);
 
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
     const roomEnv = new RoomEnvironment();
     const envTarget = pmremGenerator.fromScene(roomEnv, 0.04);
     scene.environment = envTarget.texture;
+    scene.environmentIntensity = 0.24;
     roomEnv.dispose();
     pmremGenerator.dispose();
 
-    // 3-Point Pacific Architectural Lighting
-    const hemiLight = new THREE.HemisphereLight(0x7dd3fc, 0x090b10, 0.85);
+    // High-contrast 3-Point Obsidian Studio Lighting so every low-poly triangle has distinct light/shadow planes
+    const hemiLight = new THREE.HemisphereLight(0x60a5fa, 0x020305, 0.48);
     scene.add(hemiLight);
 
-    const keyLight = new THREE.DirectionalLight(0xe0f2fe, 2.2);
-    keyLight.position.set(4, 5, 5);
+    const keyLight = new THREE.DirectionalLight(0xe0f2fe, 2.35);
+    keyLight.position.set(3.2, 5.4, 5.5);
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0x14b8a6, 2.6);
-    rimLight.position.set(-4.5, -2.5, -3);
-    scene.add(rimLight);
+    const rimCobalt = new THREE.DirectionalLight(0x2563eb, 3.1);
+    rimCobalt.position.set(-6.2, 2.8, -3.5);
+    scene.add(rimCobalt);
 
-    // Composite 4-Part Procedural Beacon Group
-    const beaconGroup = new THREE.Group();
-    scene.add(beaconGroup);
+    const rimTeal = new THREE.DirectionalLight(0x14b8a6, 2.9);
+    rimTeal.position.set(6.0, -2.5, -3.0);
+    scene.add(rimTeal);
 
-    // Part 1: Refractive Glass Octahedron Core
-    const coreGeo = new THREE.OctahedronGeometry(1.12, 0);
-    const coreMat = new THREE.MeshPhysicalMaterial({
-      color: new THREE.Color('#1e3a8a'),
-      emissive: new THREE.Color('#0c4a6e'),
-      emissiveIntensity: 0.42,
-      metalness: 0.18,
-      roughness: 0.08,
-      clearcoat: 1.0,
-      clearcoatRoughness: 0.06,
-      ior: 1.56,
-      transmission: isSoftwareGl ? 0 : 0.78,
-      transparent: true,
-      opacity: isSoftwareGl ? 0.88 : 1.0,
-      thickness: 1.4,
-      attenuationColor: new THREE.Color('#38bdf8'),
-      attenuationDistance: 2.2,
+    const sculptureGroup = new THREE.Group();
+    scene.add(sculptureGroup);
+
+    // Sharp beveled low-poly triangular origami shard geometry
+    const shardGeo = new THREE.TetrahedronGeometry(1.0, 0);
+    shardGeo.scale(1.15, 0.68, 0.42);
+    shardGeo.computeVertexNormals();
+
+    const shardMat = new THREE.MeshPhysicalMaterial({
+      color: 0xffffff,
+      metalness: 0.44,
+      roughness: 0.22,
+      clearcoat: 0.88,
+      clearcoatRoughness: 0.14,
       flatShading: true,
     });
-    const coreMesh = new THREE.Mesh(coreGeo, coreMat);
-    beaconGroup.add(coreMesh);
 
-    // Part 2: Architectural Geodesic Wireframe Cage
-    const cageSource = new THREE.IcosahedronGeometry(1.52, 1);
-    const cageGeo = new THREE.WireframeGeometry(cageSource);
-    cageSource.dispose();
-    const cageMat = new THREE.LineBasicMaterial({
-      color: 0x38bdf8,
-      transparent: true,
-      opacity: 0.34,
-    });
-    const cageMesh = new THREE.LineSegments(cageGeo, cageMat);
-    beaconGroup.add(cageMesh);
+    const shardMesh = new THREE.InstancedMesh(shardGeo, shardMat, SHARD_COUNT);
+    shardMesh.frustumCulled = false;
+    shardMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    shardMesh.instanceColor = new THREE.InstancedBufferAttribute(
+      new Float32Array(SHARD_COUNT * 3),
+      3
+    );
 
-    // Part 3: Brushed Titanium Gimbal Ring + Secondary Cyan Ring
-    const outerRingGeo = new THREE.TorusGeometry(1.94, 0.028, 16, 88);
-    const outerRingMat = new THREE.MeshStandardMaterial({
-      color: 0x94a3b8,
-      metalness: 0.94,
-      roughness: 0.18,
-    });
-    const outerRing = new THREE.Mesh(outerRingGeo, outerRingMat);
-    outerRing.rotation.x = Math.PI * 0.34;
-    outerRing.rotation.y = Math.PI * 0.15;
-    beaconGroup.add(outerRing);
+    const shardPairs = generateDualSculpturePairs(SHARD_COUNT);
+    sculptureGroup.add(shardMesh);
 
-    const innerRingGeo = new THREE.TorusGeometry(2.26, 0.014, 12, 96);
-    const innerRingMat = new THREE.MeshStandardMaterial({
-      color: 0x2dd4bf,
-      emissive: 0x0d9488,
-      emissiveIntensity: 0.55,
-      metalness: 0.65,
-      roughness: 0.28,
-    });
-    const innerRing = new THREE.Mesh(innerRingGeo, innerRingMat);
-    innerRing.rotation.x = -Math.PI * 0.28;
-    innerRing.rotation.z = Math.PI * 0.22;
-    beaconGroup.add(innerRing);
-
-    // Part 4: Instanced Orbital Telemetry Nodes (36 particles)
-    const NODE_COUNT = 36;
-    const nodeGeo = new THREE.SphereGeometry(0.032, 8, 8);
-    const nodeMat = new THREE.MeshBasicMaterial({ color: 0x7dd3fc });
-    const instancedNodes = new THREE.InstancedMesh(nodeGeo, nodeMat, NODE_COUNT);
-    const nodeAngles = new Float32Array(NODE_COUNT);
-    const nodeRadii = new Float32Array(NODE_COUNT);
-    const nodeYOffsets = new Float32Array(NODE_COUNT);
-    const nodeSpeeds = new Float32Array(NODE_COUNT);
-
-    for (let i = 0; i < NODE_COUNT; i++) {
-      nodeAngles[i] = (i / NODE_COUNT) * Math.PI * 2;
-      nodeRadii[i] = 1.78 + (i % 5) * 0.19;
-      nodeYOffsets[i] = Math.sin(i * 1.4) * 0.72;
-      nodeSpeeds[i] = 0.22 + (i % 4) * 0.08;
-      _dummyObj.position.set(
-        Math.cos(nodeAngles[i]) * nodeRadii[i],
-        nodeYOffsets[i],
-        Math.sin(nodeAngles[i]) * nodeRadii[i]
-      );
-      _dummyObj.scale.copy(_targetScale);
-      _dummyObj.updateMatrix();
-      instancedNodes.setMatrixAt(i, _dummyObj.matrix);
+    // Subtle deep atmospheric star/dust field behind shards
+    const DUST_COUNT = 120;
+    const dustPositions = new Float32Array(DUST_COUNT * 3);
+    for (let i = 0; i < DUST_COUNT; i++) {
+      dustPositions[i * 3] = (((i * 37) % 100) / 100 - 0.5) * 14;
+      dustPositions[i * 3 + 1] = (((i * 73) % 100) / 100 - 0.5) * 8;
+      dustPositions[i * 3 + 2] = -2 - ((i * 19) % 40) * 0.1;
     }
-    instancedNodes.instanceMatrix.needsUpdate = true;
-    instancedNodes.computeBoundingSphere();
-    beaconGroup.add(instancedNodes);
+    const dustGeo = new THREE.BufferGeometry();
+    dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPositions, 3));
+    const dustMat = new THREE.PointsMaterial({
+      color: 0x38bdf8,
+      size: 0.032,
+      transparent: true,
+      opacity: 0.42,
+    });
+    const dustPoints = new THREE.Points(dustGeo, dustMat);
+    scene.add(dustPoints);
 
     if (!isSoftwareGl) {
       renderer.compile(scene, camera);
     }
 
-    let pointerTargetX = 0;
-    let pointerTargetY = 0;
-    const onPointerMove = (e: PointerEvent) => {
-      if (prefersReduced) return;
-      const nx = (e.clientX / Math.max(window.innerWidth, 1)) * 2 - 1;
-      const ny = (e.clientY / Math.max(window.innerHeight, 1)) * 2 - 1;
-      pointerTargetX = THREE.MathUtils.clamp(nx, -1, 1);
-      pointerTargetY = THREE.MathUtils.clamp(ny, -1, 1);
-    };
-    window.addEventListener('pointermove', onPointerMove, { passive: true });
-
+    let currentMorph = interactionRef.current.targetMorph;
+    let currentPull = 0;
     let isVisible = true;
     let disposed = false;
     let frameId = 0;
@@ -220,46 +197,78 @@ export function HeroCanvas3D() {
 
     const renderSingleFrame = (dt: number) => {
       elapsed += dt;
-      coreMesh.rotation.y += dt * 0.28;
-      coreMesh.rotation.x = Math.sin(elapsed * 0.45) * 0.14;
+      const st = interactionRef.current;
 
-      cageMesh.rotation.y -= dt * 0.16;
-      cageMesh.rotation.z += dt * 0.08;
+      currentMorph = THREE.MathUtils.damp(currentMorph, st.targetMorph, 7.2, dt);
+      currentPull = THREE.MathUtils.damp(currentPull, st.pullEnergy, 7.5, dt);
+      st.pullEnergy = THREE.MathUtils.damp(st.pullEnergy, 0, 4.0, dt);
 
-      outerRing.rotation.z += dt * 0.22;
-      innerRing.rotation.y -= dt * 0.18;
+      // Keep active sculpture centered inside portrait mobile viewports (aspect < 1)
+      const isPortrait = camera.aspect < 1;
+      const portraitScale = isPortrait ? 0.68 : 1;
+      const portraitOffset = isPortrait
+        ? -(THREE.MathUtils.lerp(-1.75, 1.75, currentMorph) * portraitScale)
+        : 0;
 
-      beaconGroup.rotation.y = THREE.MathUtils.damp(
-        beaconGroup.rotation.y,
-        pointerTargetX * 0.42,
-        4.2,
+      sculptureGroup.scale.setScalar(
+        THREE.MathUtils.damp(sculptureGroup.scale.x, portraitScale, 6, dt)
+      );
+      sculptureGroup.position.x = THREE.MathUtils.damp(
+        sculptureGroup.position.x,
+        portraitOffset,
+        7.2,
         dt
       );
-      beaconGroup.rotation.x = THREE.MathUtils.damp(
-        beaconGroup.rotation.x,
-        pointerTargetY * 0.26,
-        4.2,
+
+      // Gentle camera/sculpture response to pointer & drag
+      sculptureGroup.rotation.y = THREE.MathUtils.damp(
+        sculptureGroup.rotation.y,
+        st.nx * 0.24 + st.dragRotY,
+        4.5,
+        dt
+      );
+      sculptureGroup.rotation.x = THREE.MathUtils.damp(
+        sculptureGroup.rotation.x,
+        -st.ny * 0.16 + st.dragRotX,
+        4.5,
         dt
       );
 
-      for (let i = 0; i < NODE_COUNT; i++) {
-        const angle = nodeAngles[i] + elapsed * nodeSpeeds[i];
-        _dummyObj.position.set(
-          Math.cos(angle) * nodeRadii[i],
-          nodeYOffsets[i] + Math.sin(elapsed * 1.1 + i) * 0.08,
-          Math.sin(angle) * nodeRadii[i]
+      for (let i = 0; i < SHARD_COUNT; i++) {
+        const res = evaluateShardTransform(
+          shardPairs[i],
+          currentMorph,
+          elapsed,
+          st.nx,
+          st.ny,
+          currentPull
         );
+
+        _dummyObj.position.set(res.pos[0], res.pos[1], res.pos[2]);
+        _dummyObj.rotation.set(res.rot[0], res.rot[1], res.rot[2]);
+        _dummyObj.scale.set(res.scale[0], res.scale[1], res.scale[2]);
         _dummyObj.updateMatrix();
-        instancedNodes.setMatrixAt(i, _dummyObj.matrix);
+        shardMesh.setMatrixAt(i, _dummyObj.matrix);
+
+        _tempColor.setRGB(res.color[0], res.color[1], res.color[2]);
+        shardMesh.setColorAt(i, _tempColor);
       }
-      instancedNodes.instanceMatrix.needsUpdate = true;
+
+      shardMesh.instanceMatrix.needsUpdate = true;
+      if (shardMesh.instanceColor) {
+        shardMesh.instanceColor.needsUpdate = true;
+      }
+
+      dustPoints.rotation.y = st.nx * 0.05;
+      dustPoints.rotation.x = -st.ny * 0.03;
+
       renderer.render(scene, camera);
     };
 
     const tick = () => {
       if (disposed || !isVisible) return;
       const now = performance.now();
-      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      const dt = Math.min((now - lastTime) / 1000, isSoftwareGl ? 0.22 : 0.05);
       lastTime = now;
 
       renderSingleFrame(dt);
@@ -303,6 +312,7 @@ export function HeroCanvas3D() {
       const w = Math.max(container.clientWidth, 280);
       const h = Math.max(container.clientHeight, 280);
       camera.aspect = w / h;
+      camera.fov = w < 640 ? 52 : 42;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
       if (prefersReduced) {
@@ -311,7 +321,7 @@ export function HeroCanvas3D() {
     };
     window.addEventListener('resize', onResize);
 
-    // Draw initial frame synchronously so first paint is never blank
+    // Draw initial assembled frame synchronously
     renderSingleFrame(0.016);
     if (!prefersReduced) {
       if (isSoftwareGl) {
@@ -325,31 +335,30 @@ export function HeroCanvas3D() {
       disposed = true;
       window.cancelAnimationFrame(frameId);
       window.clearTimeout(frameId);
-      window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('resize', onResize);
       observer?.disconnect();
-      coreGeo.dispose();
-      coreMat.dispose();
-      cageGeo.dispose();
-      cageMat.dispose();
-      outerRingGeo.dispose();
-      outerRingMat.dispose();
-      innerRingGeo.dispose();
-      innerRingMat.dispose();
-      nodeGeo.dispose();
-      nodeMat.dispose();
+      shardGeo.dispose();
+      shardMat.dispose();
+      dustGeo.dispose();
+      dustMat.dispose();
       envTarget.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === container) {
         container.removeChild(renderer.domElement);
       }
     };
-  }, []);
+  }, [interactionRef]);
 
   if (fallbackActive) {
     return (
       <div className="flex h-full w-full items-center justify-center">
-        <div className="h-56 w-56 rounded-full border border-sky-400/30 bg-gradient-to-br from-blue-600/20 via-sky-500/10 to-teal-500/20" />
+        <div
+          className={`h-64 w-64 rounded-full blur-2xl transition-transform duration-700 ${
+            focusSide === 'sites'
+              ? '-translate-x-24 bg-sky-500/25'
+              : 'translate-x-24 bg-teal-500/25'
+          }`}
+        />
       </div>
     );
   }

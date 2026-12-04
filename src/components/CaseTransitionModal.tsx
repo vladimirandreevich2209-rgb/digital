@@ -236,13 +236,26 @@ export function CaseTransitionModal({
           </blockquote>
 
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-            <button
-              type="button"
-              onClick={onClose}
-              className="min-h-[44px] rounded-xl border border-white/15 px-4 py-2 text-xs font-semibold text-zinc-300 hover:text-white"
-            >
-              Вернуться к витрине
-            </button>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={onClose}
+                className="min-h-[44px] rounded-xl border border-white/15 px-4 py-2 text-xs font-semibold text-zinc-300 hover:text-white"
+              >
+                Вернуться к витрине
+              </button>
+              {caseItem.liveUrl && (
+                <a
+                  href={caseItem.liveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-sky-400/40 bg-sky-500/10 px-4 py-2 text-xs font-semibold text-sky-300 transition-colors hover:bg-sky-500/20 hover:text-white"
+                >
+                  <span>Открыть живой сайт</span>
+                  <ArrowUpRight size={14} aria-hidden="true" />
+                </a>
+              )}
+            </div>
             <button
               type="button"
               onClick={() => onApplyToProject(caseItem)}

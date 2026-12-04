@@ -51,6 +51,35 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+/* Pitcher-style Split Hero Typography Contrast (Bold Solid vs Hairline Sculptural Light) */
+.hero-split-word {
+  font-family: var(--font-display);
+  letter-spacing: -0.045em;
+  line-height: 0.94;
+  transition: color 0.35s var(--ease-expo), transform 0.35s var(--ease-expo), opacity 0.35s ease;
+}
+
+.hero-split-word.is-active {
+  font-weight: 800;
+  color: #ffffff;
+  -webkit-text-stroke: 0px transparent;
+  text-shadow: 0 8px 40px rgba(0, 0, 0, 0.72);
+}
+
+.hero-split-word.is-inactive {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.14);
+  -webkit-text-stroke: 1.35px rgba(255, 255, 255, 0.72);
+}
+
+@media (hover: hover) {
+  .hero-split-word.is-inactive:hover {
+    color: rgba(255, 255, 255, 0.34);
+    -webkit-text-stroke: 1.5px rgba(56, 189, 248, 0.92);
+  }
+}
+
 /* Technical 1px engineering grid for obsidian sections */
 .grid-obsidian {
   background-color: #0E0E10;

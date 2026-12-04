@@ -15,9 +15,9 @@ export function CookieBanner({ visible, onChoose, onOpenPolicy }: CookieBannerPr
     <aside
       aria-label="Уведомление об использовании файлов Cookie"
       data-testid="cookie-banner"
-      className="fixed bottom-3 left-3 right-3 z-40 rounded-2xl border border-white/15 bg-[#12141A]/96 px-4 py-3.5 text-white shadow-2xl sm:bottom-5 sm:left-auto sm:right-6 sm:w-[410px]"
+      className="fixed bottom-3 left-3 right-3 z-40 rounded-2xl border border-white/15 bg-[#12141A]/95 px-4 py-3 text-white shadow-2xl md:bottom-3 md:left-1/2 md:right-auto md:w-[min(860px,calc(100vw-3rem))] md:-translate-x-1/2 md:py-2.5"
     >
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-2.5 md:flex-row md:items-center md:justify-between md:gap-4">
         <p className="text-xs leading-relaxed text-zinc-300">
           Используем только технические Cookie. Яндекс.Метрика запускается строго после вашего
           согласия.{' '}
@@ -30,18 +30,18 @@ export function CookieBanner({ visible, onChoose, onOpenPolicy }: CookieBannerPr
           </button>
         </p>
 
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid shrink-0 grid-cols-2 gap-2 md:flex md:items-center">
           <button
             type="button"
             onClick={() => onChoose('accepted')}
-            className="btn-pacific-cta flex min-h-[44px] items-center justify-center rounded-xl px-3 text-xs font-semibold cursor-pointer"
+            className="btn-pacific-cta flex min-h-[40px] items-center justify-center rounded-xl px-4 text-xs font-semibold whitespace-nowrap cursor-pointer md:min-h-[36px]"
           >
             Принять все
           </button>
           <button
             type="button"
             onClick={() => onChoose('essential')}
-            className="flex min-h-[44px] items-center justify-center rounded-xl border border-white/15 bg-white/5 px-3 text-xs font-medium text-zinc-200 transition-colors hover:border-white/35 hover:text-white cursor-pointer"
+            className="flex min-h-[40px] items-center justify-center rounded-xl border border-white/15 bg-white/5 px-4 text-xs font-medium text-zinc-200 whitespace-nowrap transition-colors hover:border-white/35 hover:text-white cursor-pointer md:min-h-[36px]"
           >
             Только необходимые
           </button>

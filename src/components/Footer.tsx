@@ -1,12 +1,18 @@
 import { ArrowUpRight } from 'lucide-react';
 import { ORIENTIR_CONTACTS } from '../data/orientirData';
+import { SiteDirectionView } from '../utils/directionRouting';
 
 interface FooterProps {
   onOpenPrivacyPolicy: () => void;
   onResetCookies: () => void;
+  onSelectDirection: (view: SiteDirectionView, anchor?: string) => void;
 }
 
-export function Footer({ onOpenPrivacyPolicy, onResetCookies }: FooterProps) {
+export function Footer({
+  onOpenPrivacyPolicy,
+  onResetCookies,
+  onSelectDirection,
+}: FooterProps) {
   return (
     <footer className="border-t border-white/10 bg-[#0E0E10] py-12 text-xs text-zinc-400">
       <div className="mx-auto max-w-[1320px] px-4 sm:px-8">
@@ -43,27 +49,55 @@ export function Footer({ onOpenPrivacyPolicy, onResetCookies }: FooterProps) {
           <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 md:col-span-7">
             <div>
               <div className="font-mono-tech text-[11px] uppercase tracking-wider text-zinc-500">
-                Навигация
+                Направления и разделы
               </div>
               <ul className="mt-3 space-y-2 text-zinc-300">
                 <li>
-                  <a href="#cases" className="hover:text-sky-300 transition-colors">
+                  <a
+                    href="#sites"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onSelectDirection('sites');
+                    }}
+                    className="hover:text-sky-300 transition-colors"
+                  >
+                    Разработка сайтов
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="#marketing"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onSelectDirection('marketing');
+                    }}
+                    className="hover:text-sky-300 transition-colors"
+                  >
+                    Системный маркетинг
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="#cases"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onSelectDirection('overview', 'cases');
+                    }}
+                    className="hover:text-sky-300 transition-colors"
+                  >
                     Кейсы и цифры
                   </a>
                 </li>
                 <li>
-                  <a href="#capabilities" className="hover:text-sky-300 transition-colors">
-                    Экосистема услуг
-                  </a>
-                </li>
-                <li>
-                  <a href="#standards" className="hover:text-sky-300 transition-colors">
+                  <a
+                    href="#sites"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onSelectDirection('sites', 'direction-standards');
+                    }}
+                    className="hover:text-sky-300 transition-colors"
+                  >
                     Стандарты 152-ФЗ
-                  </a>
-                </li>
-                <li>
-                  <a href="#lead-form" className="hover:text-sky-300 transition-colors">
-                    Конфигуратор и бриф
                   </a>
                 </li>
               </ul>
