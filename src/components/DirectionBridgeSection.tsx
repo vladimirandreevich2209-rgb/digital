@@ -38,7 +38,7 @@ export function DirectionBridgeSection({ onSelectDirection }: DirectionBridgeSec
   return (
     <section
       id="directions"
-      className="grid-obsidian border-t border-white/10 py-24 text-white sm:py-32"
+      className="pulse-dark-surface border-t border-white/10 py-24 text-white sm:py-32"
     >
       <div className="mx-auto max-w-[1320px] px-4 sm:px-8">
         <div className="grid grid-cols-1 gap-8 pb-12 md:grid-cols-12 md:items-end">

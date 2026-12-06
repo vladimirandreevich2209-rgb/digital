@@ -64,7 +64,7 @@ export function BentoCapabilitiesSection() {
   return (
     <section
       id="capabilities"
-      className="grid-obsidian border-t border-white/10 py-20 text-white sm:py-28"
+      className="pulse-dark-surface border-t border-white/10 py-20 text-white sm:py-28"
     >
       <div className="mx-auto max-w-[1320px] px-4 sm:px-8">
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
@@ -139,7 +139,7 @@ export function BentoCapabilitiesSection() {
                   <div className="space-y-3">
                     <div>
                       <div className="flex justify-between font-mono-tech text-xs">
-                        <span className="text-zinc-200">Статика ОРИЕНТИР (РФ)</span>
+                        <span className="text-zinc-200">Статика ПУЛЬС (РФ)</span>
                         <span className="font-bold text-teal-400">0.28 с</span>
                       </div>
                       <div className="mt-1.5 h-2 rounded-full bg-white/10">

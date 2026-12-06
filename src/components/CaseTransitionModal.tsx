@@ -44,11 +44,11 @@ export function CaseTransitionModal({
       }}
     >
       <div
-        className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-white/15 bg-[#111318] text-white shadow-2xl"
+        className="pulse-dark-surface flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-white/15 text-white shadow-2xl"
         data-native-scroll="true"
       >
         {/* Top Modal Header + Mode Switcher */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-[#0E0E10] px-5 py-4 sm:px-7">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-[#090B10]/90 px-5 py-4 sm:px-7">
           <div className="min-w-0">
             <div className="font-mono-tech text-xs text-sky-400">
               {caseItem.code} · {caseItem.location}

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   normalizeWheelDelta,
   shouldEnableInertiaScroll,
+  shouldInterceptInertiaWheel,
   stepInertiaDamp,
   stepInertiaLerp,
 } from './inertiaScroll';
@@ -12,6 +13,12 @@ test('disables inertia scroll when prefers-reduced-motion or coarse touch pointe
   assert.equal(shouldEnableInertiaScroll(false, true), false);
   assert.equal(shouldEnableInertiaScroll(true, true), false);
   assert.equal(shouldEnableInertiaScroll(false, false), true);
+});
+
+test('yields wheel interception when Lenis external smooth scroll is active', () => {
+  assert.equal(shouldInterceptInertiaWheel(false, false, false, false, false), true);
+  assert.equal(shouldInterceptInertiaWheel(false, false, false, false, true), false);
+  assert.equal(shouldInterceptInertiaWheel(false, false, true, false, false), false);
 });
 
 test('interpolates smoothly toward targetY and marks settled within epsilon', () => {

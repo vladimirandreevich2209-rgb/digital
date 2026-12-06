@@ -84,8 +84,8 @@ export function DirectionHubPage({
 
   return (
     <div>
-      {/* Section 1: Obsidian Monochrome Direction Hero */}
-      <section className="grid-obsidian relative overflow-hidden pt-24 pb-16 text-white sm:pt-32 sm:pb-24">
+      {/* Section 1: Atmospheric Obsidian Direction Hero */}
+      <section className="pulse-dark-surface relative overflow-hidden pt-24 pb-16 text-white sm:pt-32 sm:pb-24">
         <div className="relative mx-auto max-w-[1320px] px-4 sm:px-8">
           {/* Top Breadcrumb + Opposite Direction Switch */}
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/12 pb-5">
@@ -178,7 +178,7 @@ export function DirectionHubPage({
       {/* Section 2: 3 Architectural Columns + Interactive Engineering + Cases + FAQ on Warm Stone */}
       <section
         id="direction-packages"
-        className="grid-stone border-t border-black/10 py-24 text-[#111214] sm:py-28"
+        className="pulse-stone-surface border-t border-black/10 py-24 text-[#111214] sm:py-28"
       >
         <div className="mx-auto max-w-[1320px] px-4 sm:px-8">
           <div className="max-w-3xl">
@@ -314,7 +314,7 @@ export function DirectionHubPage({
                   </ul>
                 </div>
 
-                <div className="flex flex-col justify-between bg-[#111214] p-7 text-white sm:p-8 lg:col-span-6">
+                <div className="pulse-dark-surface flex flex-col justify-between border border-black/10 p-7 text-white sm:p-8 lg:col-span-6">
                   <div className="font-mono-tech text-xs uppercase tracking-[0.1em] text-zinc-400">
                     {activeStd.flowTitle}
                   </div>
@@ -347,7 +347,7 @@ export function DirectionHubPage({
 
               <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12">
                 {/* Interactive Channel Performance Matrix (Oversized Tabular Metrics + 1px Dividers) */}
-                <div className="flex flex-col justify-between bg-[#111214] p-7 text-white sm:p-9 lg:col-span-7">
+                <div className="pulse-dark-surface flex flex-col justify-between border border-black/10 p-7 text-white sm:p-9 lg:col-span-7">
                   <div>
                     <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/12 pb-5">
                       <span className="font-mono-tech text-xs uppercase tracking-[0.1em] text-zinc-400">
@@ -418,7 +418,7 @@ export function DirectionHubPage({
                 </div>
 
                 {/* Monochrome Audio Oscilloscope for +7 (423) Call Recording */}
-                <div className="flex flex-col justify-between bg-[#111214] p-7 text-white sm:p-9 lg:col-span-5">
+                <div className="pulse-dark-surface flex flex-col justify-between border border-black/10 p-7 text-white sm:p-9 lg:col-span-5">
                   <div>
                     <div className="flex items-center justify-between border-b border-white/12 pb-5">
                       <span className="font-mono-tech text-xs uppercase tracking-[0.1em] text-zinc-400">
@@ -618,7 +618,7 @@ export function DirectionHubPage({
       {/* Section 3: 8-Step Swiss Numbered Table + Stack Triad on Deep Obsidian */}
       <section
         id="direction-process"
-        className="grid-obsidian border-t border-white/10 py-24 text-white sm:py-28"
+        className="pulse-dark-surface border-t border-white/10 py-24 text-white sm:py-28"
       >
         <div className="mx-auto max-w-[1320px] px-4 sm:px-8">
           <div className="flex flex-wrap items-end justify-between gap-4">

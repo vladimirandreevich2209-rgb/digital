@@ -1,5 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import type { DualLayerCase } from './data/orientirData';
+import type { LegalDocTab } from './components/ConfiguratorLeadSection';
+import { CookieBanner } from './components/CookieBanner';
 import { CustomCursor, setFloatingCursorLabel } from './components/CustomCursor';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
@@ -21,9 +23,9 @@ const loadManifestoCases = () =>
   import('./components/ManifestoCasesSection').then((m) => ({
     default: m.ManifestoCasesSection,
   }));
-const loadDirectionBridge = () =>
-  import('./components/DirectionBridgeSection').then((m) => ({
-    default: m.DirectionBridgeSection,
+const loadServicesPricing = () =>
+  import('./components/ServicesPricingSection').then((m) => ({
+    default: m.ServicesPricingSection,
   }));
 const loadConfiguratorLead = () =>
   import('./components/ConfiguratorLeadSection').then((m) => ({
@@ -45,19 +47,22 @@ const loadPrivacyModal = () =>
   import('./components/PrivacyPolicyModal').then((m) => ({
     default: m.PrivacyPolicyModal,
   }));
-const loadCookieBanner = () =>
-  import('./components/CookieBanner').then((m) => ({
-    default: m.CookieBanner,
-  }));
 
 const ManifestoCasesSection = lazy(loadManifestoCases);
-const DirectionBridgeSection = lazy(loadDirectionBridge);
+const ServicesPricingSection = lazy(loadServicesPricing);
 const ConfiguratorLeadSection = lazy(loadConfiguratorLead);
 const Footer = lazy(loadFooter);
 const DirectionHubPage = lazy(loadDirectionHub);
 const CaseTransitionModal = lazy(loadCaseModal);
 const PrivacyPolicyModal = lazy(loadPrivacyModal);
-const CookieBanner = lazy(loadCookieBanner);
+
+function parseLegalTabFromPath(pathname: string): LegalDocTab | null {
+  const clean = pathname.replace(/\/+$/, '').toLowerCase();
+  if (clean.endsWith('/privacy')) return 'privacy';
+  if (clean.endsWith('/consent')) return 'consent';
+  if (clean.endsWith('/marketing-consent')) return 'marketing-consent';
+  return null;
+}
 
 export default function App() {
   const [activeDirection, setActiveDirection] = useState<SiteDirectionView>(() => {
@@ -66,7 +71,16 @@ export default function App() {
   });
 
   const [selectedCase, setSelectedCase] = useState<DualLayerCase | null>(null);
-  const [privacyOpen, setPrivacyOpen] = useState(false);
+  const [legalModalTab, setLegalModalTab] = useState<LegalDocTab>(() => {
+    if (typeof window === 'undefined') return 'privacy';
+    return parseLegalTabFromPath(window.location.pathname) ?? 'privacy';
+  });
+  const [privacyOpen, setPrivacyOpen] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return parseLegalTabFromPath(window.location.pathname) !== null;
+  });
+
+  const [selectedPackage, setSelectedPackage] = useState<string | null>(null);
   const [externalNote, setExternalNote] = useState('');
   const [externalNoteNonce, setExternalNoteNonce] = useState(0);
   const [presetDirection, setPresetDirection] = useState<'sites' | 'marketing' | null>(() => {
@@ -96,10 +110,9 @@ export default function App() {
   useEffect(() => {
     const warmBelowFold = () => {
       void loadManifestoCases();
-      void loadDirectionBridge();
+      void loadServicesPricing();
       void loadConfiguratorLead();
       void loadFooter();
-      void loadCookieBanner();
     };
     const w = window as Window & {
       requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
@@ -140,7 +153,7 @@ export default function App() {
     );
   }, []);
 
-  // Sync #sites, #marketing, and #case=<id> hash navigation
+  // Sync #sites, #marketing, #case=<id>, and browser back/forward for legal paths
   useEffect(() => {
     const onHashChange = () => {
       const hash = window.location.hash;
@@ -162,8 +175,21 @@ export default function App() {
         setPresetNonce((n) => n + 1);
       }
     };
+    const onPopState = () => {
+      const tab = parseLegalTabFromPath(window.location.pathname);
+      if (tab) {
+        setLegalModalTab(tab);
+        setPrivacyOpen(true);
+      } else {
+        setPrivacyOpen(false);
+      }
+    };
     window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
+    window.addEventListener('popstate', onPopState);
+    return () => {
+      window.removeEventListener('hashchange', onHashChange);
+      window.removeEventListener('popstate', onPopState);
+    };
   }, [selectedCase]);
 
   const handleSelectDirection = useCallback((view: SiteDirectionView, anchor?: string) => {
@@ -198,10 +224,19 @@ export default function App() {
 
     window.requestAnimationFrame(() => {
       if (!scrollTarget() && anchor && anchor !== 'top') {
-        // Retry once lazy chunk commits DOM element
         window.setTimeout(scrollTarget, 140);
       }
     });
+  }, []);
+
+  const handleSelectServicePackage = useCallback((label: string, summary?: string) => {
+    setSelectedPackage(label);
+    if (summary) {
+      setExternalNote(summary);
+      setExternalNoteNonce((n) => n + 1);
+    }
+    const target = document.getElementById('lead-form');
+    target?.scrollIntoView({ behavior: 'smooth' });
   }, []);
 
   const handleApplyDirectionPreset = useCallback((dir: 'sites' | 'marketing') => {
@@ -250,6 +285,36 @@ export default function App() {
     target?.scrollIntoView({ behavior: 'smooth' });
   }, []);
 
+  const handleOpenLegalDoc = useCallback((tab: LegalDocTab = 'privacy') => {
+    setLegalModalTab(tab);
+    setPrivacyOpen(true);
+    try {
+      window.history.pushState(null, '', `/${tab}`);
+    } catch {
+      // Ignore restricted history state
+    }
+  }, []);
+
+  const handleChangeLegalTab = useCallback((tab: LegalDocTab) => {
+    setLegalModalTab(tab);
+    try {
+      window.history.replaceState(null, '', `/${tab}`);
+    } catch {
+      // Ignore
+    }
+  }, []);
+
+  const handleCloseLegalModal = useCallback(() => {
+    setPrivacyOpen(false);
+    if (parseLegalTabFromPath(window.location.pathname) !== null) {
+      try {
+        window.history.replaceState(null, '', '/');
+      } catch {
+        // Ignore
+      }
+    }
+  }, []);
+
   const handleCookieChoice = (status: Exclude<CookieConsentStatus, null>) => {
     saveCookieConsent(status);
     setCookieConsent(status);
@@ -261,7 +326,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-[#0E0E10] text-[#F4F5F7]">
+    <div className="pulse-dark-surface min-h-screen overflow-x-clip text-[#F4F5F7]">
       {/* Fixed 3px Pacific Cobalt -> Sky -> Teal Scroll Progress */}
       <div
         id="scrollProgress"
@@ -284,13 +349,16 @@ export default function App() {
         {activeDirection === 'overview' ? (
           <>
             <HeroSection onSelectDirection={handleSelectDirection} />
-            <Suspense fallback={<div className="min-h-[900px] bg-[#F5F4F0]" />}>
+            <Suspense fallback={<div className="pulse-stone-surface min-h-[900px]" />}>
               <ManifestoCasesSection onSelectCase={handleSelectCase} />
-              <DirectionBridgeSection onSelectDirection={handleSelectDirection} />
+              <ServicesPricingSection
+                onSelectServicePackage={handleSelectServicePackage}
+                onSelectDirection={handleSelectDirection}
+              />
             </Suspense>
           </>
         ) : (
-          <Suspense fallback={<div className="min-h-screen bg-[#0E0E10]" />}>
+          <Suspense fallback={<div className="pulse-dark-surface min-h-screen" />}>
             <DirectionHubPage
               direction={activeDirection}
               onSelectDirection={handleSelectDirection}
@@ -300,20 +368,22 @@ export default function App() {
           </Suspense>
         )}
 
-        <Suspense fallback={<div className="min-h-[680px] bg-[#0E0E10]" />}>
+        <Suspense fallback={<div className="pulse-stone-surface min-h-[680px]" />}>
           <ConfiguratorLeadSection
+            selectedPackage={selectedPackage}
+            onClearPackage={() => setSelectedPackage(null)}
             externalNote={externalNote}
             externalNoteNonce={externalNoteNonce}
             presetDirection={presetDirection}
             presetNonce={presetNonce}
-            onOpenPrivacy={() => setPrivacyOpen(true)}
+            onOpenPrivacy={handleOpenLegalDoc}
           />
         </Suspense>
       </main>
 
       <Suspense fallback={null}>
         <Footer
-          onOpenPrivacyPolicy={() => setPrivacyOpen(true)}
+          onOpenPrivacyPolicy={handleOpenLegalDoc}
           onResetCookies={handleResetCookies}
           onSelectDirection={handleSelectDirection}
         />
@@ -333,19 +403,19 @@ export default function App() {
         <Suspense fallback={null}>
           <PrivacyPolicyModal
             open={privacyOpen}
-            onClose={() => setPrivacyOpen(false)}
+            activeTab={legalModalTab}
+            onChangeTab={handleChangeLegalTab}
+            onClose={handleCloseLegalModal}
           />
         </Suspense>
       )}
 
       {cookieConsent === null && (
-        <Suspense fallback={null}>
-          <CookieBanner
-            visible
-            onChoose={handleCookieChoice}
-            onOpenPolicy={() => setPrivacyOpen(true)}
-          />
-        </Suspense>
+        <CookieBanner
+          visible
+          onChoose={handleCookieChoice}
+          onOpenPolicy={() => handleOpenLegalDoc('privacy')}
+        />
       )}
 
       <CustomCursor />

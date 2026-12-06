@@ -6,6 +6,10 @@ import {
   ManifestoStat,
 } from '../data/orientirData';
 import { CaseFilterTag, filterCasesByTag } from '../utils/caseFilter';
+import {
+  CasesChoreographyHandle,
+  mountCasesChoreography,
+} from '../utils/casesChoreography';
 import { setFloatingCursorLabel } from './CustomCursor';
 
 interface ManifestoCasesSectionProps {
@@ -79,10 +83,11 @@ function getAsymmetricGridClass(total: number, idx: number): string {
 export function ManifestoCasesSection({ onSelectCase }: ManifestoCasesSectionProps) {
   const [activeTag, setActiveTag] = useState<CaseFilterTag>('all');
   const [countersTriggered, setCountersTriggered] = useState(false);
-  const [scrollReveal, setScrollReveal] = useState(0.28);
   const [failedImgs, setFailedImgs] = useState<Record<string, boolean>>({});
+  const sectionRef = useRef<HTMLElement | null>(null);
   const statsRef = useRef<HTMLDivElement | null>(null);
   const manifestoRef = useRef<HTMLHeadingElement | null>(null);
+  const choreographyRef = useRef<CasesChoreographyHandle | null>(null);
 
   useEffect(() => {
     const el = statsRef.current;
@@ -103,44 +108,36 @@ export function ManifestoCasesSection({ onSelectCase }: ManifestoCasesSectionPro
     return () => obs.disconnect();
   }, []);
 
-  // Scroll-scrubbed word-by-word opacity progression (Emotion / Pitcher manifesto signature)
+  // Deferred Lenis + GSAP ScrollTrigger choreography scoped specifically to Cases & Manifesto
   useEffect(() => {
-    const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) {
-      setScrollReveal(1);
-      return;
-    }
+    const root = sectionRef.current;
+    if (!root) return;
+    let active = true;
+    let handle: CasesChoreographyHandle | null = null;
 
-    let rafId = 0;
-    const measure = () => {
-      rafId = 0;
-      const el = manifestoRef.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      const vh = window.innerHeight || 900;
-      const start = vh * 0.88;
-      const end = vh * 0.26;
-      const raw = (start - rect.top) / Math.max(1, start - end);
-      const clamped = Math.max(0, Math.min(1, raw));
-      setScrollReveal(clamped);
-    };
-
-    const onScrollOrResize = () => {
-      if (!rafId) {
-        rafId = window.requestAnimationFrame(measure);
+    mountCasesChoreography(root, manifestoRef.current).then((res) => {
+      if (!active) {
+        res.destroy();
+        return;
       }
-    };
-
-    measure();
-    window.addEventListener('scroll', onScrollOrResize, { passive: true });
-    window.addEventListener('resize', onScrollOrResize, { passive: true });
+      handle = res;
+      choreographyRef.current = res;
+    });
 
     return () => {
-      window.removeEventListener('scroll', onScrollOrResize);
-      window.removeEventListener('resize', onScrollOrResize);
-      if (rafId) window.cancelAnimationFrame(rafId);
+      active = false;
+      choreographyRef.current = null;
+      handle?.destroy();
     };
   }, []);
+
+  // Recalculate ScrollTrigger heights & card reveals cleanly whenever case filter changes
+  useEffect(() => {
+    const raf = window.requestAnimationFrame(() => {
+      choreographyRef.current?.refreshCases();
+    });
+    return () => window.cancelAnimationFrame(raf);
+  }, [activeTag]);
 
   const visibleCases = useMemo(
     () => filterCasesByTag(DUAL_LAYER_CASES, activeTag),
@@ -150,7 +147,8 @@ export function ManifestoCasesSection({ onSelectCase }: ManifestoCasesSectionPro
   return (
     <section
       id="cases"
-      className="grid-stone relative border-t border-black/10 py-24 text-[#111214] sm:py-32"
+      ref={sectionRef}
+      className="pulse-stone-surface relative border-t border-black/10 py-24 text-[#111214] sm:py-32"
     >
       <div className="mx-auto max-w-[1320px] px-4 sm:px-8">
         {/* Part 1: Scroll-Scrubbed Editorial Manifesto + Oversized Counters */}
@@ -164,30 +162,27 @@ export function ManifestoCasesSection({ onSelectCase }: ManifestoCasesSectionPro
               aria-label={MANIFESTO_TEXT}
               className="heading-editorial mt-5 text-3xl font-extrabold leading-[1.02] tracking-tight text-[#111214] sm:text-5xl lg:text-6xl"
             >
-              {MANIFESTO_WORDS.map((word, index) => {
-                const startStep = (index / MANIFESTO_WORDS.length) * 0.78;
-                const localProgress = Math.max(
-                  0,
-                  Math.min(1, (scrollReveal - startStep) / 0.22)
-                );
-                const opacity = 0.2 + localProgress * 0.8;
-                return (
-                  <span
-                    key={`${word}-${index}`}
-                    style={{ opacity }}
-                    className="inline-block transition-opacity duration-150 will-change-[opacity]"
-                  >
-                    {word}
-                    {index < MANIFESTO_WORDS.length - 1 ? '\u00A0' : ''}
-                  </span>
-                );
-              })}
+              {MANIFESTO_WORDS.map((word, index) => (
+                <span
+                  key={`${word}-${index}`}
+                  className="js-manifesto-word inline-block will-change-[opacity,transform]"
+                >
+                  {word}
+                  {index < MANIFESTO_WORDS.length - 1 ? '\u00A0' : ''}
+                </span>
+              ))}
             </h2>
           </div>
-          <div className="lg:col-span-3">
+          <div className="space-y-3 lg:col-span-3">
             <p className="text-sm leading-relaxed text-[#555861]">
               В компаниях Приморья бюджет сгорает не из-за «плохого рынка», а на стыке медленной CMS,
               неотслеженных источников и потерянных звонков.
+            </p>
+            <p
+              data-testid="manifesto-slogan"
+              className="border-t border-black/12 pt-3 font-mono-tech text-[11px] leading-relaxed text-[#111214]"
+            >
+              «Держи рынок в пульсе — каждый клик в плюсе» · ООО «iPulse»
             </p>
           </div>
         </div>
@@ -248,7 +243,8 @@ export function ManifestoCasesSection({ onSelectCase }: ManifestoCasesSectionPro
           {visibleCases.map((item, idx) => (
             <article
               key={item.id}
-              className={getAsymmetricGridClass(visibleCases.length, idx)}
+              data-case-card={item.id}
+              className={`${getAsymmetricGridClass(visibleCases.length, idx)} js-case-card`}
             >
               <button
                 type="button"
@@ -259,23 +255,27 @@ export function ManifestoCasesSection({ onSelectCase }: ManifestoCasesSectionPro
                 onMouseEnter={() => setFloatingCursorLabel('Открыть кейс ↗')}
                 onMouseLeave={() => setFloatingCursorLabel(null)}
                 aria-label={`Открыть кейс: ${item.title}`}
-                className="group block w-full text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#111214]"
+                className={`group block w-full text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#111214] ${
+                  idx % 2 === 1 ? 'js-case-col-parallax will-change-transform' : ''
+                }`}
               >
                 <div className="aspect-[16/10] w-full overflow-hidden rounded-sm bg-[#14161B]">
                   {!failedImgs[item.id] ? (
-                    <img
-                      src={item.imagePath}
-                      alt={item.imageAlt}
-                      width={960}
-                      height={600}
-                      loading="lazy"
-                      decoding="async"
-                      referrerPolicy="no-referrer"
-                      onError={() =>
-                        setFailedImgs((prev) => ({ ...prev, [item.id]: true }))
-                      }
-                      className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
-                    />
+                    <div className="js-case-media h-full w-full will-change-transform">
+                      <img
+                        src={item.imagePath}
+                        alt={item.imageAlt}
+                        width={960}
+                        height={600}
+                        loading="lazy"
+                        decoding="async"
+                        referrerPolicy="no-referrer"
+                        onError={() =>
+                          setFailedImgs((prev) => ({ ...prev, [item.id]: true }))
+                        }
+                        className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                      />
+                    </div>
                   ) : (
                     <div className="flex h-full w-full items-center justify-center bg-[#14161B] p-8 font-mono-tech text-sm text-zinc-300">
                       {item.domain}

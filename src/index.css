@@ -77,13 +77,50 @@ body {
   }
 }
 
-/* Pure matte obsidian & warm stone editorial surfaces */
-.grid-obsidian {
-  background-color: #0E0E10;
+/* Unified Layered Architectural Surfaces (Zero flat single-color sections, 0 external CDN assets) */
+.pulse-hero-surface {
+  background-color: #07090D;
+  background-image:
+    radial-gradient(52% 48% at 28% 48%, rgba(212, 188, 148, 0.085) 0%, transparent 72%),
+    radial-gradient(54% 50% at 72% 48%, rgba(56, 189, 248, 0.11) 0%, transparent 72%),
+    radial-gradient(72% 64% at 50% 46%, rgba(20, 184, 166, 0.06) 0%, rgba(13, 18, 30, 0.34) 48%, rgba(5, 6, 9, 0.94) 100%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.024) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.024) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 72px 72px, 72px 72px;
 }
 
+.pulse-dark-surface,
+.grid-obsidian {
+  background-color: #0B0D12;
+  background-image:
+    radial-gradient(64% 56% at 88% 14%, rgba(37, 99, 235, 0.115) 0%, transparent 70%),
+    radial-gradient(54% 48% at 12% 86%, rgba(20, 184, 166, 0.08) 0%, transparent 72%),
+    linear-gradient(180deg, rgba(16, 20, 30, 0.56) 0%, rgba(10, 12, 17, 0.9) 55%, rgba(7, 9, 13, 0.98) 100%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.024) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.024) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 64px 64px, 64px 64px;
+}
+
+.pulse-stone-surface,
 .grid-stone {
-  background-color: #F5F4F0;
+  background-color: #F2EFE7;
+  background-image:
+    radial-gradient(75% 45% at 20% 0%, rgba(255, 255, 255, 0.72) 0%, transparent 70%),
+    radial-gradient(58% 50% at 86% 88%, rgba(56, 189, 248, 0.075) 0%, transparent 70%),
+    linear-gradient(180deg, #F6F4ED 0%, #EFECE3 54%, #E8E4D8 100%),
+    linear-gradient(to right, rgba(17, 18, 20, 0.036) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(17, 18, 20, 0.036) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 64px 64px, 64px 64px;
+}
+
+.pulse-footer-surface {
+  background-color: #06070A;
+  background-image:
+    radial-gradient(78% 60% at 50% 92%, rgba(56, 189, 248, 0.115) 0%, rgba(20, 184, 166, 0.05) 45%, transparent 75%),
+    radial-gradient(46% 42% at 14% 18%, rgba(37, 99, 235, 0.085) 0%, transparent 70%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 64px 64px, 64px 64px;
 }
 
 /* Spotlight Glass Card (no backdrop-filter on WebGL canvas sections, pure specular spotlight) */
@@ -232,8 +269,70 @@ body {
   animation-play-state: paused;
 }
 
+/* Interactive Footer Full-Width Wordmark Flashlight */
+@keyframes pulseStatusRing {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.75;
+  }
+  70% {
+    transform: scale(2.15);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.15);
+    opacity: 0;
+  }
+}
+
+.pulse-status-ring {
+  animation: pulseStatusRing 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.footer-wordmark-glow {
+  opacity: 0;
+  transition: opacity 0.28s var(--ease-expo);
+  -webkit-mask-image: radial-gradient(
+    360px circle at var(--mx, -400px) var(--my, -400px),
+    rgba(255, 255, 255, 1) 0%,
+    rgba(255, 255, 255, 0.5) 45%,
+    transparent 76%
+  );
+  mask-image: radial-gradient(
+    360px circle at var(--mx, -400px) var(--my, -400px),
+    rgba(255, 255, 255, 1) 0%,
+    rgba(255, 255, 255, 0.5) 45%,
+    transparent 76%
+  );
+}
+
+.footer-wordmark-stage[data-spotlight='true'] .footer-wordmark-glow {
+  opacity: 1;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .footer-wordmark-glow {
+    opacity: 0.72;
+    -webkit-mask-image: linear-gradient(
+      to top,
+      rgba(255, 255, 255, 0.9) 0%,
+      rgba(255, 255, 255, 0.25) 65%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to top,
+      rgba(255, 255, 255, 0.9) 0%,
+      rgba(255, 255, 255, 0.25) 65%,
+      transparent 100%
+    );
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .pacific-text-accent {
+    animation: none !important;
+  }
+  .pulse-status-ring {
     animation: none !important;
   }
   .split-reveal {

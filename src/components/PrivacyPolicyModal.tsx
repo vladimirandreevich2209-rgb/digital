@@ -1,13 +1,27 @@
 import { X } from 'lucide-react';
 import { useEffect } from 'react';
 import { ORIENTIR_CONTACTS } from '../data/contacts';
+import type { LegalDocTab } from './ConfiguratorLeadSection';
 
 interface PrivacyPolicyModalProps {
   open: boolean;
+  activeTab: LegalDocTab;
+  onChangeTab: (tab: LegalDocTab) => void;
   onClose: () => void;
 }
 
-export function PrivacyPolicyModal({ open, onClose }: PrivacyPolicyModalProps) {
+const DOC_TABS: { id: LegalDocTab; href: string; label: string }[] = [
+  { id: 'privacy', href: '/privacy', label: 'Политика обработки ПДн' },
+  { id: 'consent', href: '/consent', label: 'Согласие на обработку ПДн' },
+  { id: 'marketing-consent', href: '/marketing-consent', label: 'Согласие на рассылку' },
+];
+
+export function PrivacyPolicyModal({
+  open,
+  activeTab,
+  onChangeTab,
+  onClose,
+}: PrivacyPolicyModalProps) {
   useEffect(() => {
     if (!open) return;
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -33,86 +47,164 @@ export function PrivacyPolicyModal({ open, onClose }: PrivacyPolicyModalProps) {
     >
       <div
         data-native-scroll="true"
-        className="max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-black/15 bg-[#F5F4F0] text-[#111214] shadow-2xl"
+        className="pulse-stone-surface max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-black/15 text-[#111214] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-black/10 bg-[#F5F4F0] px-6 py-4">
-          <h3 id="privacy-modal-title" className="font-display text-base font-bold text-[#111214]">
-            Политика обработки персональных данных (152-ФЗ)
-          </h3>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Закрыть политику обработки персональных данных"
-            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-black/15 bg-white text-[#111214] hover:bg-black/5 cursor-pointer"
+        <div className="sticky top-0 z-10 border-b border-black/10 bg-[#F3F0E8]/95 px-6 pt-4 pb-3">
+          <div className="flex items-center justify-between gap-4">
+            <h3 id="privacy-modal-title" className="font-display text-base font-bold text-[#111214]">
+              Юридические документы и комплаенс 152-ФЗ / 38-ФЗ
+            </h3>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Закрыть окно документов 152-ФЗ"
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-black/15 bg-white text-[#111214] hover:bg-black/5 cursor-pointer"
+            >
+              <X size={18} />
+            </button>
+          </div>
+
+          <div
+            role="tablist"
+            aria-label="Выбор правового документа"
+            className="mt-3 flex flex-wrap gap-1.5"
           >
-            <X size={18} />
-          </button>
+            {DOC_TABS.map((tab) => {
+              const selected = activeTab === tab.id;
+              return (
+                <a
+                  key={tab.id}
+                  href={tab.href}
+                  role="tab"
+                  aria-selected={selected}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onChangeTab(tab.id);
+                  }}
+                  className={`inline-flex min-h-[36px] items-center border px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${
+                    selected
+                      ? 'border-[#111214] bg-[#111214] text-white'
+                      : 'border-black/15 bg-white text-[#555861] hover:text-[#111214]'
+                  }`}
+                >
+                  {tab.label}
+                </a>
+              );
+            })}
+          </div>
         </div>
 
         <div className="space-y-5 p-6 text-sm leading-relaxed text-[#42454E]">
-          <section>
-            <h4 className="font-semibold text-[#111214]">1. Общие положения</h4>
-            <p className="mt-1.5">
-              Настоящая Политика разработана агентством «{ORIENTIR_CONTACTS.brand}» (
-              {ORIENTIR_CONTACTS.legalMeta}, регион: {ORIENTIR_CONTACTS.region}) в соответствии с
-              Федеральным законом от 27.07.2006 № 152-ФЗ «О персональных данных» и определяет
-              порядок обработки и защиты персональных данных пользователей сайта.
-            </p>
-          </section>
+          {activeTab === 'privacy' && (
+            <>
+              <section>
+                <h4 className="font-semibold text-[#111214]">1. Общие положения</h4>
+                <p className="mt-1.5">
+                  Настоящая Политика разработана {ORIENTIR_CONTACTS.legalEntity} (агентство «
+                  {ORIENTIR_CONTACTS.brand}», {ORIENTIR_CONTACTS.legalMeta}, география:{' '}
+                  {ORIENTIR_CONTACTS.region}) в соответствии с Федеральным законом от 27.07.2006 №
+                  152-ФЗ «О персональных данных».
+                </p>
+              </section>
+              <section>
+                <h4 className="font-semibold text-[#111214]">
+                  2. Цели и состав обрабатываемых данных
+                </h4>
+                <p className="mt-1.5">
+                  Оператор обрабатывает данные, предоставляемые добровольно через форму диагностики:
+                  имя, ссылку на сайт или название в 2ГИС, телефон или ник в Telegram / MAX, а также
+                  выбранный способ связи. Обработка выполняется строго для проведения
+                  экспресс-видеоразбора, подготовки сметы и заключения договора.
+                </p>
+              </section>
+              <section>
+                <h4 className="font-semibold text-[#111214]">
+                  3. Локализация в РФ и отказ от зарубежных CDN (ч. 5 ст. 18 152-ФЗ)
+                </h4>
+                <p className="mt-1.5">
+                  Сбор, систематизация и хранение персональных данных выполняются на серверах в
+                  Российской Федерации. На сайте используются только локальные файлы шрифтов; внешние
+                  запросы к Google Fonts и зарубежным трекерам полностью исключены.
+                </p>
+              </section>
+              <section>
+                <h4 className="font-semibold text-[#111214]">4. Cookie и Яндекс.Метрика</h4>
+                <p className="mt-1.5">
+                  Сервис веб-аналитики «Яндекс.Метрика» инициализируется исключительно после нажатия
+                  кнопки «Принять» в cookie-баннере. При нажатии «Отклонить» аналитические скрипты не
+                  запускаются.
+                </p>
+              </section>
+            </>
+          )}
 
-          <section>
-            <h4 className="font-semibold text-[#111214]">
-              2. Цели и состав обрабатываемых данных
-            </h4>
-            <p className="mt-1.5">
-              Оператор обрабатывает данные, предоставляемые субъектом добровольно через форму
-              обратной связи: имя, контактный телефон, адрес электронной почты или идентификатор в
-              мессенджере, название компании и описание задачи. Обработка осуществляется
-              исключительно для подготовки сметы, коммерческого предложения и заключения договора
-              B2B-услуг.
-            </p>
-          </section>
+          {activeTab === 'consent' && (
+            <>
+              <section>
+                <h4 className="font-semibold text-[#111214]">
+                  Согласие на обработку персональных данных (/consent)
+                </h4>
+                <p className="mt-1.5">
+                  Оставляя заявку на сайте, я свободно, своей волей и в своём интересе даю согласие{' '}
+                  {ORIENTIR_CONTACTS.legalEntity} на обработку указанных мной персональных данных
+                  (имя, контактный номер телефона, идентификатор в мессенджерах Telegram / MAX,
+                  сведения о сайте или карточке организации) в целях подготовки видеоразбора,
+                  коммерческого предложения и исполнения договора.
+                </p>
+              </section>
+              <section>
+                <h4 className="font-semibold text-[#111214]">Срок действия и отзыв согласия</h4>
+                <p className="mt-1.5">
+                  Согласие действует до момента достижения целей обработки либо до его отзыва
+                  субъектом персональных данных. Отозвать согласие можно в любой момент, направив
+                  уведомление на{' '}
+                  <a
+                    href={ORIENTIR_CONTACTS.emailHref}
+                    className="font-medium text-[#1D4ED8] underline underline-offset-2"
+                  >
+                    {ORIENTIR_CONTACTS.email}
+                  </a>
+                  .
+                </p>
+              </section>
+            </>
+          )}
 
-          <section>
-            <h4 className="font-semibold text-[#111214]">
-              3. Локализация баз данных в РФ (ч. 5 ст. 18 152-ФЗ)
-            </h4>
-            <p className="mt-1.5">
-              Запись, систематизация, накопление и хранение персональных данных граждан Российской
-              Федерации выполняются с использованием серверных мощностей, расположенных на
-              территории Российской Федерации. Сайт не использует зарубежные CDN, Google Fonts,
-              облачные 3D-серверы и иностранные трекеры.
-            </p>
-          </section>
+          {activeTab === 'marketing-consent' && (
+            <>
+              <section>
+                <h4 className="font-semibold text-[#111214]">
+                  Согласие на получение информационных и рекламных сообщений (/marketing-consent)
+                </h4>
+                <p className="mt-1.5">
+                  В соответствии с ч. 1 ст. 18 Федерального закона от 13.03.2006 № 38-ФЗ «О рекламе»
+                  даю отдельное добровольное согласие {ORIENTIR_CONTACTS.legalEntity} на направление
+                  информационных материалов, кейсов, рекомендаций по 152-ФЗ и специальных
+                  предложений по указанным контактам (Telegram, MAX, телефон, email).
+                </p>
+              </section>
+              <section>
+                <h4 className="font-semibold text-[#111214]">Право на мгновенный отказ</h4>
+                <p className="mt-1.5">
+                  Данное согласие является необязательным для получения видеоразбора или расчёта
+                  стоимости. Вы можете отозвать его в любой момент ответным сообщением в Telegram /
+                  MAX или письмом на{' '}
+                  <a
+                    href={ORIENTIR_CONTACTS.emailHref}
+                    className="font-medium text-[#1D4ED8] underline underline-offset-2"
+                  >
+                    {ORIENTIR_CONTACTS.email}
+                  </a>
+                  .
+                </p>
+              </section>
+            </>
+          )}
 
-          <section>
-            <h4 className="font-semibold text-[#111214]">
-              4. Рекламные сообщения и файлы Cookie (38-ФЗ)
-            </h4>
-            <p className="mt-1.5">
-              Направление информационных и рекламных материалов допускается только при наличии
-              отдельного добровольного согласия субъекта (ст. 18 Федерального закона № 38-ФЗ «О
-              рекламе»). Аналитика Яндекс.Метрика активируется исключительно после явного клика
-              «Принять все» в баннере Cookie.
-            </p>
-          </section>
-
-          <section>
-            <h4 className="font-semibold text-[#111214]">
-              5. Порядок отзыва согласия и контакты
-            </h4>
-            <p className="mt-1.5">
-              Вы вправе в любой момент запросить уточнение, блокирование или удаление своих данных,
-              направив обращение на адрес{' '}
-              <a
-                href={ORIENTIR_CONTACTS.emailHref}
-                className="font-medium text-[#1D4ED8] underline underline-offset-2"
-              >
-                {ORIENTIR_CONTACTS.email}
-              </a>{' '}
-              или позвонив по номеру {ORIENTIR_CONTACTS.phoneDisplay}.
-            </p>
+          <section className="border-t border-black/10 pt-4 text-xs text-[#555861]">
+            Контакты оператора: {ORIENTIR_CONTACTS.legalEntity}, {ORIENTIR_CONTACTS.region}, тел.{' '}
+            {ORIENTIR_CONTACTS.phoneDisplay}, {ORIENTIR_CONTACTS.email}.
           </section>
         </div>
 

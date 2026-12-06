@@ -21,8 +21,8 @@ header('Referrer-Policy: strict-origin-when-cross-origin');
 $config = [
     // Оставьте пустым [] для отключения проверки Origin или укажите разрешённые домены
     'allowed_origins' => [
-        // 'https://orientir-dv.ru',
-        // 'https://www.orientir-dv.ru',
+        // 'https://ipulse-dv.ru',
+        // 'https://www.ipulse-dv.ru',
     ],
     // Секретная соль для хэширования IP (обязательно смените на случайную строку 32+ символа)
     'rate_limit_salt' => 'CHANGE_ME_TO_RANDOM_64_HEX_SALT_PRIMORYE_2026',
@@ -33,9 +33,9 @@ $config = [
     'storage_dir' => __DIR__ . '/private_leads',
 
     // Российская почта администратора (Яндекс 360 / Mail.ru для бизнеса / Timeweb / Beget)
-    'admin_email' => 'hello@orientir-dv.ru',
-    'mail_from' => 'noreply@orientir-dv.ru',
-    'site_name' => 'ОРИЕНТИР (Приморский край)',
+    'admin_email' => 'hello@ipulse-dv.ru',
+    'mail_from' => 'noreply@ipulse-dv.ru',
+    'site_name' => 'ПУЛЬС · ООО «iPulse» (Приморский край)',
 
     // Telegram-бот (отправляются ТОЛЬКО обезличенные данные без ПДн!)
     'tg_bot_token' => '', // Например: '123456:ABC-DEF...'

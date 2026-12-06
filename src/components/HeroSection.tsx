@@ -1,20 +1,15 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { ArrowUpRight } from 'lucide-react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { SiteDirectionView } from '../utils/directionRouting';
-import { SculptureMode } from '../utils/sculptureTargets';
+import { PORTAL_DURATION_MS, PulseDirectionMode } from '../utils/pulseSphereMath';
 import { setFloatingCursorLabel } from './CustomCursor';
-import type { HeroInteractionState } from './HeroCanvas3D';
-
-const HeroCanvas3D = lazy(() =>
-  import('./HeroCanvas3D').then((m) => ({ default: m.HeroCanvas3D }))
-);
+import { HeroPulseSphere, SpherePointerState } from './HeroPulseSphere';
 
 interface HeroSectionProps {
   onSelectDirection: (view: SiteDirectionView) => void;
 }
 
-const PORTAL_DURATION_MS = 2150;
-const VEIL_START_MS = 1890;
-const VEIL_DURATION_MS = 260;
+const TRANSITION_DURATION_MS = PORTAL_DURATION_MS;
 
 function isMobileLaunchViewport(): boolean {
   if (typeof window === 'undefined') return false;
@@ -25,156 +20,110 @@ function isMobileLaunchViewport(): boolean {
 }
 
 export function HeroSection({ onSelectDirection }: HeroSectionProps) {
-  // Desktop stays blank until hover; mobile/touch draws the first half ('sites') immediately on launch
-  const initialMobileSideRef = useRef<SculptureMode | null>(
+  const initialMobileSideRef = useRef<PulseDirectionMode | null>(
     isMobileLaunchViewport() ? 'sites' : null
   );
-  const [focusSide, setFocusSide] = useState<SculptureMode | null>(
+  const [focusSide, setFocusSide] = useState<PulseDirectionMode | null>(
     () => initialMobileSideRef.current
   );
-  const [portalLaunchingSide, setPortalLaunchingSide] = useState<SculptureMode | null>(null);
+  const [launchingSide, setLaunchingSide] = useState<PulseDirectionMode | null>(null);
+  const [pillCenterX, setPillCenterX] = useState<number | null>(null);
 
-  const portalLaunchRef = useRef<SculptureMode | null>(null);
-  const portalRafRef = useRef<number>(0);
-  const veilRef = useRef<HTMLDivElement | null>(null);
+  const rowRef = useRef<HTMLDivElement | null>(null);
+  const sitesBtnRef = useRef<HTMLAnchorElement | null>(null);
+  const marketingBtnRef = useRef<HTMLAnchorElement | null>(null);
+  const launchTimerRef = useRef<number | null>(null);
 
-  const interactionRef = useRef<HeroInteractionState>({
+  const pointerRef = useRef<SpherePointerState>({
     nx: 0,
     ny: 0,
-    targetMorph: 0,
-    targetLeftReveal: initialMobileSideRef.current === 'sites' ? 1 : 0,
-    targetRightReveal: 0,
-    pullEnergy: 0,
-    dragRotY: 0,
-    dragRotX: 0,
-    portalProgress: 0,
+    pointerActive: false,
   });
 
-  const dragStateRef = useRef({
-    active: false,
-    startX: 0,
-    startY: 0,
-    moved: false,
-  });
+  const syncPillPosition = useCallback((side: PulseDirectionMode | null) => {
+    if (!side) {
+      setPillCenterX(null);
+      return;
+    }
+    const row = rowRef.current;
+    const target = side === 'sites' ? sitesBtnRef.current : marketingBtnRef.current;
+    if (!row || !target) return;
+    const center = target.offsetLeft + target.offsetWidth / 2;
+    setPillCenterX(center);
+  }, []);
+
+  useLayoutEffect(() => {
+    syncPillPosition(focusSide);
+  }, [focusSide, syncPillPosition]);
 
   useEffect(() => {
+    setFloatingCursorLabel(null);
+
+    const onResize = () => {
+      syncPillPosition(focusSide);
+    };
+    window.addEventListener('resize', onResize, { passive: true });
+
     const mq = window.matchMedia?.('(max-width: 767px)');
-    if (mq) {
-      const syncMobileDefault = () => {
-        if (portalLaunchRef.current) return;
-        if (mq.matches) {
-          setFocusSide((prev) => {
-            const next = prev ?? 'sites';
-            if (next === 'sites') {
-              interactionRef.current.targetMorph = 0;
-              interactionRef.current.targetLeftReveal = 1;
-              interactionRef.current.targetRightReveal = 0;
-            }
-            return next;
-          });
-        }
-      };
-      syncMobileDefault();
-      mq.addEventListener?.('change', syncMobileDefault);
-      return () => {
-        mq.removeEventListener?.('change', syncMobileDefault);
-        if (portalRafRef.current) {
-          window.cancelAnimationFrame(portalRafRef.current);
-        }
-      };
-    }
+    const syncMobileDefault = () => {
+      if (mq?.matches) {
+        setFocusSide((prev) => prev ?? 'sites');
+      }
+    };
+    syncMobileDefault();
+    mq?.addEventListener?.('change', syncMobileDefault);
 
     return () => {
-      if (portalRafRef.current) {
-        window.cancelAnimationFrame(portalRafRef.current);
+      window.removeEventListener('resize', onResize);
+      mq?.removeEventListener?.('change', syncMobileDefault);
+    };
+  }, [focusSide, syncPillPosition]);
+
+  useEffect(() => {
+    return () => {
+      if (launchTimerRef.current !== null) {
+        window.clearTimeout(launchTimerRef.current);
       }
     };
   }, []);
 
   const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
-    if (portalLaunchRef.current) return;
-
+    if (launchingSide) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const nx = ((e.clientX - rect.left) / Math.max(rect.width, 1)) * 2 - 1;
     const ny = ((e.clientY - rect.top) / Math.max(rect.height, 1)) * 2 - 1;
 
-    interactionRef.current.nx = nx;
-    interactionRef.current.ny = ny;
+    pointerRef.current.nx = nx;
+    pointerRef.current.ny = ny;
+    pointerRef.current.pointerActive = true;
 
-    if (nx < -0.05 && focusSide !== 'sites') {
-      setFocusSide('sites');
-    } else if (nx > 0.05 && focusSide !== 'marketing') {
-      setFocusSide('marketing');
-    }
-
-    if (dragStateRef.current.active) {
-      const dx = e.clientX - dragStateRef.current.startX;
-      const dy = e.clientY - dragStateRef.current.startY;
-      if (Math.hypot(dx, dy) > 8) {
-        dragStateRef.current.moved = true;
+    if (e.pointerType === 'mouse' && window.innerWidth >= 768) {
+      if (nx < -0.06 && focusSide !== 'sites') {
+        setFocusSide('sites');
+      } else if (nx > 0.06 && focusSide !== 'marketing') {
+        setFocusSide('marketing');
       }
-      interactionRef.current.dragRotY = (dx / Math.max(rect.width, 1)) * 1.45;
-      interactionRef.current.dragRotX = (dy / Math.max(rect.height, 1)) * 0.9;
-      interactionRef.current.pullEnergy = Math.min(1.25, Math.hypot(dx, dy) / 220);
     }
-  };
-
-  const handlePointerDown = (e: React.PointerEvent<HTMLElement>) => {
-    if (portalLaunchRef.current) return;
-    dragStateRef.current = {
-      active: true,
-      startX: e.clientX,
-      startY: e.clientY,
-      moved: false,
-    };
-  };
-
-  const handlePointerUpOrCancel = () => {
-    dragStateRef.current.active = false;
-    window.setTimeout(() => {
-      dragStateRef.current.moved = false;
-    }, 80);
-    interactionRef.current.dragRotY = 0;
-    interactionRef.current.dragRotX = 0;
   };
 
   const handlePointerLeaveSection = (e: React.PointerEvent<HTMLElement>) => {
-    handlePointerUpOrCancel();
-    setFloatingCursorLabel(null);
-    if (
-      !portalLaunchRef.current &&
-      e.pointerType === 'mouse' &&
-      !isMobileLaunchViewport()
-    ) {
+    pointerRef.current.pointerActive = false;
+    pointerRef.current.nx = 0;
+    pointerRef.current.ny = 0;
+
+    if (!launchingSide && e.pointerType === 'mouse' && !isMobileLaunchViewport()) {
       setFocusSide(null);
     }
   };
 
-  const focusDirection = (side: SculptureMode | null) => {
-    if (portalLaunchRef.current) return;
-    setFocusSide(side);
-    const st = interactionRef.current;
-    if (side === 'sites') {
-      st.targetMorph = 0;
-      st.targetLeftReveal = 1;
-      st.targetRightReveal = 0;
-    } else if (side === 'marketing') {
-      st.targetMorph = 1;
-      st.targetLeftReveal = 0;
-      st.targetRightReveal = 1;
-    } else {
-      st.targetLeftReveal = 0;
-      st.targetRightReveal = 0;
-    }
-  };
-
-  const launchPortalToDirection = (side: SculptureMode) => {
-    if (portalLaunchRef.current) return;
+  const openDirection = (side: PulseDirectionMode) => {
+    if (launchingSide) return;
     setFloatingCursorLabel(null);
     setFocusSide(side);
-    interactionRef.current.targetMorph = side === 'marketing' ? 1 : 0;
-    interactionRef.current.targetLeftReveal = 1;
-    interactionRef.current.targetRightReveal = 1;
+    setLaunchingSide(side);
+
+    // Preload destination page chunk immediately so there is zero flash after portal dive
+    void import('./DirectionHubPage');
 
     const prefersReduced =
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
@@ -183,134 +132,261 @@ export function HeroSection({ onSelectDirection }: HeroSectionProps) {
       return;
     }
 
-    portalLaunchRef.current = side;
-    setPortalLaunchingSide(side);
-
-    const startTime = performance.now();
-    const stepPortal = (now: number) => {
-      const elapsedMs = now - startTime;
-      const progress = Math.min(1, Math.max(0, elapsedMs / PORTAL_DURATION_MS));
-      interactionRef.current.portalProgress = progress;
-
-      if (veilRef.current) {
-        const veilProgress =
-          elapsedMs <= VEIL_START_MS
-            ? 0
-            : Math.min(1, (elapsedMs - VEIL_START_MS) / VEIL_DURATION_MS);
-        veilRef.current.style.opacity = String(veilProgress);
-      }
-
-      if (progress < 1) {
-        portalRafRef.current = window.requestAnimationFrame(stepPortal);
-      } else {
-        onSelectDirection(side);
-      }
-    };
-
-    portalRafRef.current = window.requestAnimationFrame(stepPortal);
+    launchTimerRef.current = window.setTimeout(() => {
+      onSelectDirection(side);
+    }, TRANSITION_DURATION_MS);
   };
 
-  const isLaunching = portalLaunchingSide !== null;
+  const handleTitleClick = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    side: PulseDirectionMode
+  ) => {
+    e.preventDefault();
+    if (isMobileLaunchViewport() && focusSide !== side) {
+      setFocusSide(side);
+      return;
+    }
+    openDirection(side);
+  };
+
+  const isLaunching = launchingSide !== null;
+
+  const getWordClassName = (side: PulseDirectionMode) => {
+    if (focusSide === side) {
+      return 'font-display font-extrabold text-white opacity-100';
+    }
+    if (focusSide === null) {
+      return 'font-display font-extrabold text-white/85 opacity-100 hover:text-white';
+    }
+    return 'font-display font-medium text-white opacity-[0.22] hover:opacity-55';
+  };
 
   return (
     <section
       id="top"
       data-hover-side={focusSide ?? 'none'}
-      data-portal-state={portalLaunchingSide ?? 'idle'}
+      data-portal-state={launchingSide ?? 'idle'}
       onPointerMove={handlePointerMove}
-      onPointerDown={handlePointerDown}
-      onPointerUp={handlePointerUpOrCancel}
-      onPointerCancel={handlePointerUpOrCancel}
       onPointerLeave={handlePointerLeaveSection}
-      className="relative flex h-[100svh] min-h-[620px] max-h-[960px] w-full flex-col justify-between overflow-hidden bg-[#050608] pt-16 select-none"
+      className="pulse-hero-surface relative flex h-[100svh] min-h-[620px] max-h-[960px] w-full flex-col justify-between overflow-hidden pt-16 select-none"
     >
-      {/* Fullscreen Interactive Monochrome 3D Sculpture Canvas (async WebGL chunk for sub-0.28s FCP) */}
-      <div className="pointer-events-none absolute inset-0 z-0">
-        <Suspense fallback={null}>
-          <HeroCanvas3D focusSide={focusSide} interactionRef={interactionRef} />
-        </Suspense>
+      {/* Subtle Astrolabe Orbital Rings Backdrop */}
+      <svg
+        className="pointer-events-none absolute inset-0 z-0 h-full w-full opacity-[0.18]"
+        viewBox="0 0 1440 900"
+        preserveAspectRatio="xMidYMid slice"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="pulseRingLeft" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#94A3B8" stopOpacity="0.4" />
+            <stop offset="100%" stopColor="#475569" stopOpacity="0.08" />
+          </linearGradient>
+          <linearGradient id="pulseRingRight" x1="0" y1="1" x2="1" y2="0">
+            <stop offset="0%" stopColor="#10B981" stopOpacity="0.1" />
+            <stop offset="100%" stopColor="#34D399" stopOpacity="0.38" />
+          </linearGradient>
+        </defs>
+        <circle
+          cx="720"
+          cy="432"
+          r="250"
+          fill="none"
+          stroke="url(#pulseRingLeft)"
+          strokeWidth="1"
+          strokeDasharray="3 8"
+        />
+        <circle cx="720" cy="432" r="344" fill="none" stroke="url(#pulseRingRight)" strokeWidth="1" />
+        <circle
+          cx="720"
+          cy="432"
+          r="446"
+          fill="none"
+          stroke="rgba(255,255,255,0.06)"
+          strokeWidth="0.8"
+          strokeDasharray="1 10"
+        />
+        <line
+          x1="720"
+          y1="64"
+          x2="720"
+          y2="824"
+          stroke="rgba(255,255,255,0.06)"
+          strokeWidth="1"
+          strokeDasharray="2 8"
+        />
+        <line
+          x1="160"
+          y1="432"
+          x2="1280"
+          y2="432"
+          stroke="rgba(255,255,255,0.05)"
+          strokeWidth="1"
+          strokeDasharray="2 10"
+        />
+      </svg>
+
+      {/* Procedural HTML5 Canvas Kinetic Sphere «ПУЛЬС» + Black Hole / Cosmic Spiral Portals */}
+      <div
+        className={`pointer-events-none absolute inset-0 ${
+          isLaunching ? 'z-[25]' : 'z-[1]'
+        }`}
+      >
+        <HeroPulseSphere
+          focusSide={focusSide}
+          launchingSide={launchingSide}
+          pointerRef={pointerRef}
+        />
       </div>
 
-      {/* Seamless dark transition veil over canvas for final 260ms before route switch */}
+      {/* Soft Localized Vignette Behind Typography Band for High-Contrast Readability Without Dimming Sphere Center */}
       <div
-        ref={veilRef}
-        className="pointer-events-none absolute inset-0 z-20 bg-[#0E0E10]"
-        style={{ opacity: 0 }}
         aria-hidden="true"
+        className={`pointer-events-none absolute inset-0 z-[5] transition-opacity duration-300 ${
+          isLaunching ? 'opacity-0' : 'opacity-100'
+        }`}
+        style={{
+          background:
+            'radial-gradient(ellipse 62% 15% at 50% 48%, rgba(7,9,13,0.48) 0%, rgba(7,9,13,0.16) 62%, transparent 100%)',
+        }}
       />
 
-      {/* Center Minimalist Monumental Split Choice: САЙТЫ | МАРКЕТИНГ */}
+      {/* Center Minimalist Monumental Split Choice: САЙТЫ | МАРКЕТИНГ + Sliding Accent CTA Below */}
       <div
-        className={`relative z-10 m-auto flex max-w-[1380px] flex-col items-center px-4 text-center transition-all duration-[360ms] ease-out ${
-          isLaunching ? 'pointer-events-none scale-95 opacity-0' : 'scale-100 opacity-100'
+        className={`relative z-10 m-auto flex w-full max-w-[1260px] flex-col items-center px-4 text-center transition-all duration-300 ease-out ${
+          isLaunching ? 'pointer-events-none scale-90 opacity-0' : 'scale-100 opacity-100'
         }`}
       >
         <h1 className="sr-only">
-          ОРИЕНТИР — Разработка сайтов по 152-ФЗ и системный маркетинг в Приморском крае
+          ПУЛЬС (ООО «iPulse») — Разработка сайтов по 152-ФЗ и системный маркетинг в Приморском крае
         </h1>
 
-        <div
-          className="flex flex-wrap items-center justify-center gap-x-5 gap-y-3 sm:gap-x-10 md:gap-x-14"
-          role="navigation"
-          aria-label="Выбор ключевого направления"
-        >
-          <a
-            href="#sites"
-            data-testid="hero-split-sites"
-            onMouseEnter={() => {
-              if (portalLaunchRef.current) return;
-              focusDirection('sites');
-              setFloatingCursorLabel('Открыть раздел ↗');
-            }}
-            onMouseLeave={() => setFloatingCursorLabel(null)}
-            onFocus={() => focusDirection('sites')}
-            onClick={(e) => {
-              e.preventDefault();
-              if (dragStateRef.current.moved || portalLaunchRef.current) return;
-              launchPortalToDirection('sites');
-            }}
-            className={`hero-split-word text-[3rem] sm:text-[5.25rem] md:text-[6.25rem] lg:text-[7.2rem] whitespace-nowrap cursor-pointer ${
-              focusSide === 'sites'
-                ? 'is-active [text-shadow:0_2px_22px_rgba(5,6,8,0.92)]'
-                : focusSide === null
-                  ? 'is-inactive !text-[#F5F4F0]/55'
-                  : 'is-inactive'
-            }`}
+        {/* Desktop Layout (>= 768px): Spaced Horizontal Split + Smooth Sliding CTA Strictly Below Active Word */}
+        <div ref={rowRef} className="relative hidden w-full md:block">
+          <nav
+            aria-label="Выбор ключевого направления"
+            className="grid grid-cols-2 items-baseline gap-x-14 lg:gap-x-24"
           >
-            САЙТЫ
-          </a>
+            <div className="flex justify-end">
+              <a
+                ref={sitesBtnRef}
+                href="#sites"
+                data-testid="hero-split-sites"
+                onMouseEnter={() => {
+                  if (!launchingSide) setFocusSide('sites');
+                }}
+                onFocus={() => setFocusSide('sites')}
+                onClick={(e) => handleTitleClick(e, 'sites')}
+                className={`text-[4.75rem] leading-[0.94] tracking-[-0.045em] lg:text-[6.5rem] whitespace-nowrap transition-[color,opacity,transform] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer ${getWordClassName(
+                  'sites'
+                )}`}
+              >
+                САЙТЫ
+              </a>
+            </div>
 
-          <a
-            href="#marketing"
-            data-testid="hero-split-marketing"
-            onMouseEnter={() => {
-              if (portalLaunchRef.current) return;
-              focusDirection('marketing');
-              setFloatingCursorLabel('Открыть раздел ↗');
-            }}
-            onMouseLeave={() => setFloatingCursorLabel(null)}
-            onFocus={() => focusDirection('marketing')}
-            onClick={(e) => {
-              e.preventDefault();
-              if (dragStateRef.current.moved || portalLaunchRef.current) return;
-              launchPortalToDirection('marketing');
-            }}
-            className={`hero-split-word text-[3rem] sm:text-[5.25rem] md:text-[6.25rem] lg:text-[7.2rem] whitespace-nowrap cursor-pointer ${
-              focusSide === 'marketing'
-                ? 'is-active [text-shadow:0_2px_22px_rgba(5,6,8,0.92)]'
-                : focusSide === null
-                  ? 'is-inactive !text-[#F5F4F0]/55'
-                  : 'is-inactive'
-            }`}
-          >
-            МАРКЕТИНГ
-          </a>
+            <div className="flex justify-start">
+              <a
+                ref={marketingBtnRef}
+                href="#marketing"
+                data-testid="hero-split-marketing"
+                onMouseEnter={() => {
+                  if (!launchingSide) setFocusSide('marketing');
+                }}
+                onFocus={() => setFocusSide('marketing')}
+                onClick={(e) => handleTitleClick(e, 'marketing')}
+                className={`text-[4.75rem] leading-[0.94] tracking-[-0.045em] lg:text-[6.5rem] whitespace-nowrap transition-[color,opacity,transform] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer ${getWordClassName(
+                  'marketing'
+                )}`}
+              >
+                МАРКЕТИНГ
+              </a>
+            </div>
+          </nav>
+
+          {/* Accent Pill Button Gliding Smoothly Below Active Heading */}
+          <div className="relative mt-6 h-12 w-full">
+            <button
+              type="button"
+              data-testid="hero-open-section-pill"
+              disabled={!focusSide}
+              onClick={() => focusSide && openDirection(focusSide)}
+              style={{
+                transform:
+                  pillCenterX !== null
+                    ? `translate3d(${pillCenterX}px, 0, 0) translateX(-50%)`
+                    : 'translate3d(50vw, 0, 0) translateX(-50%) scale(0.94)',
+              }}
+              className={`absolute top-0 left-0 inline-flex min-h-[42px] items-center gap-2 rounded-full border border-[rgba(16,185,129,0.5)] bg-[#0A0D12]/92 px-5 py-2.5 text-xs font-semibold text-white whitespace-nowrap shadow-[0_8px_24px_-6px_rgba(16,185,129,0.28)] transition-[transform,opacity,background-color,border-color] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:border-emerald-400 hover:bg-emerald-500/15 cursor-pointer ${
+                focusSide && pillCenterX !== null
+                  ? 'opacity-100 pointer-events-auto'
+                  : 'opacity-0 pointer-events-none'
+              }`}
+            >
+              <span>Открыть раздел</span>
+              <ArrowUpRight size={14} className="text-emerald-300" aria-hidden="true" />
+            </button>
+          </div>
         </div>
+
+        {/* Mobile Layout (< 768px): Vertical Stack with Tap Switching + Accent Pill Directly Below Active Title */}
+        <nav
+          aria-label="Выбор ключевого направления (мобильная версия)"
+          className="flex flex-col items-center gap-6 md:hidden"
+        >
+          <div className="flex flex-col items-center">
+            <a
+              href="#sites"
+              data-testid="hero-mobile-sites"
+              onClick={(e) => handleTitleClick(e, 'sites')}
+              className={`text-[3rem] leading-[0.95] tracking-[-0.045em] whitespace-nowrap transition-[opacity,color] duration-300 cursor-pointer ${getWordClassName(
+                'sites'
+              )}`}
+            >
+              САЙТЫ
+            </a>
+            {focusSide === 'sites' && (
+              <button
+                type="button"
+                data-testid="hero-mobile-open-btn"
+                onClick={() => openDirection('sites')}
+                className="mt-3.5 inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[rgba(16,185,129,0.5)] bg-[#0A0D12]/92 px-5 py-2.5 text-xs font-semibold text-white whitespace-nowrap shadow-[0_8px_24px_-6px_rgba(16,185,129,0.28)] transition-colors hover:border-emerald-400 hover:bg-emerald-500/15 cursor-pointer"
+              >
+                <span>Открыть раздел</span>
+                <ArrowUpRight size={14} className="text-emerald-300" aria-hidden="true" />
+              </button>
+            )}
+          </div>
+
+          <div className="flex flex-col items-center">
+            <a
+              href="#marketing"
+              data-testid="hero-mobile-marketing"
+              onClick={(e) => handleTitleClick(e, 'marketing')}
+              className={`text-[3rem] leading-[0.95] tracking-[-0.045em] whitespace-nowrap transition-[opacity,color] duration-300 cursor-pointer ${getWordClassName(
+                'marketing'
+              )}`}
+            >
+              МАРКЕТИНГ
+            </a>
+            {focusSide === 'marketing' && (
+              <button
+                type="button"
+                data-testid="hero-mobile-open-btn"
+                onClick={() => openDirection('marketing')}
+                className="mt-3.5 inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[rgba(16,185,129,0.5)] bg-[#0A0D12]/92 px-5 py-2.5 text-xs font-semibold text-white whitespace-nowrap shadow-[0_8px_24px_-6px_rgba(16,185,129,0.28)] transition-colors hover:border-emerald-400 hover:bg-emerald-500/15 cursor-pointer"
+              >
+                <span>Открыть раздел</span>
+                <ArrowUpRight size={14} className="text-emerald-300" aria-hidden="true" />
+              </button>
+            )}
+          </div>
+        </nav>
       </div>
 
-      {/* Minimalist Pitcher-style Corner Captions */}
+      {/* Minimalist Corner Captions */}
       <div
-        className={`relative z-10 mx-auto flex w-full max-w-[1380px] flex-col gap-2.5 px-5 pb-40 transition-all duration-[360ms] ease-out sm:flex-row sm:items-end sm:justify-between sm:px-10 sm:pb-20 ${
+        className={`relative z-10 mx-auto flex w-full max-w-[1380px] flex-col gap-2.5 px-5 pb-44 transition-all duration-200 ease-out sm:flex-row sm:items-end sm:justify-between sm:px-10 sm:pb-24 ${
           isLaunching ? 'pointer-events-none scale-95 opacity-0' : 'scale-100 opacity-100'
         }`}
       >
@@ -328,14 +404,14 @@ export function HeroSection({ onSelectDirection }: HeroSectionProps) {
           ) : (
             <div data-testid="hero-corner-left">
               <div className="font-medium text-white">Сайты по 152-ФЗ и системный трафик</div>
-              <div className="text-zinc-400">наведите на направление для сборки</div>
+              <div className="text-zinc-400">выберите направление в центре экрана</div>
             </div>
           )}
         </div>
 
         <div className="text-left text-sm leading-snug text-zinc-300 sm:text-right sm:text-[15px]">
-          <div>Находка и Владивосток,</div>
-          <div className="text-zinc-400">работаем вдолгую на результат</div>
+          <div>Находка · Владивосток · Работаем по РФ (UTC+10)</div>
+          <div className="text-zinc-400">будь в Пульсе — работай в плюсе</div>
         </div>
       </div>
     </section>

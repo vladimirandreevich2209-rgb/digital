@@ -15,7 +15,7 @@ export function ApproachStandardsSection() {
   return (
     <section
       id="standards"
-      className="grid-stone border-t border-black/10 py-20 text-[#111214] sm:py-28"
+      className="pulse-stone-surface border-t border-black/10 py-20 text-[#111214] sm:py-28"
     >
       <div className="mx-auto max-w-[1320px] px-4 sm:px-8">
         {/* Approach Strip */}
@@ -108,7 +108,7 @@ export function ApproachStandardsSection() {
               </ul>
             </div>
 
-            <div className="flex flex-col justify-between rounded-xl border border-black/10 bg-[#0E0E10] p-6 text-white lg:col-span-6">
+            <div className="pulse-dark-surface flex flex-col justify-between rounded-xl border border-black/10 p-6 text-white lg:col-span-6">
               <div className="font-mono-tech text-xs text-sky-400">{activeStd.flowTitle}</div>
               <div className="my-5 space-y-3">
                 {activeStd.flowNodes.map((node) => (

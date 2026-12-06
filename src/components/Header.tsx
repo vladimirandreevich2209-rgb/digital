@@ -7,7 +7,7 @@ interface HeaderProps {
   onSelectDirection: (view: SiteDirectionView, anchor?: string) => void;
 }
 
-const TRACKED_SECTION_IDS = ['cases', 'directions', 'lead-form'] as const;
+const TRACKED_SECTION_IDS = ['cases', 'services', 'lead-form'] as const;
 
 export function Header({ activeDirection, onSelectDirection }: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -74,6 +74,13 @@ export function Header({ activeDirection, onSelectDirection }: HeaderProps) {
       onClick: () => onSelectDirection('marketing'),
     },
     {
+      id: 'services',
+      href: '#services',
+      label: 'Услуги и цены',
+      active: activeDirection === 'overview' && activeSection === 'services',
+      onClick: () => onSelectDirection('overview', 'services'),
+    },
+    {
       id: 'cases',
       href: '#cases',
       label: 'Кейсы',
@@ -83,7 +90,7 @@ export function Header({ activeDirection, onSelectDirection }: HeaderProps) {
     {
       id: 'lead-form',
       href: '#lead-form',
-      label: 'Старт проекта',
+      label: 'Диагностика',
       active: activeSection === 'lead-form',
       onClick: () => {
         const el = document.getElementById('lead-form');
@@ -94,7 +101,7 @@ export function Header({ activeDirection, onSelectDirection }: HeaderProps) {
 
   return (
     <>
-      <header className="fixed top-0 inset-x-0 z-40 border-b border-white/10 bg-[#08090B]/96 backdrop-blur-md">
+      <header className="fixed top-0 inset-x-0 z-40 border-b border-white/10 bg-[#07090D]/94">
         <div className="mx-auto flex h-16 max-w-[1320px] items-center justify-between gap-8 px-4 sm:px-8">
           {/* Zone 1: Clean Architectural Wordmark */}
           <a

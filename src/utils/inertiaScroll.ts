@@ -53,6 +53,26 @@ export function stepInertiaDamp(
   return { nextY: currentY + diff * alpha, settled: false };
 }
 
+let externalSmoothScrollActive = false;
+
+export function setExternalSmoothScrollActive(active: boolean): void {
+  externalSmoothScrollActive = active;
+}
+
+export function isExternalSmoothScrollActive(): boolean {
+  return externalSmoothScrollActive;
+}
+
+export function shouldInterceptInertiaWheel(
+  ctrlKey: boolean,
+  isPaused: boolean,
+  hasModalOpen: boolean,
+  isNativeScrollChild: boolean,
+  externalActive = externalSmoothScrollActive
+): boolean {
+  return !ctrlKey && !isPaused && !hasModalOpen && !isNativeScrollChild && !externalActive;
+}
+
 export function mountInertiaScroll(
   isPaused: () => boolean,
   onProgress?: (ratio: number) => void
@@ -139,7 +159,7 @@ export function mountInertiaScroll(
   };
 
   const tick = (now: number) => {
-    if (isPaused()) {
+    if (isPaused() || externalSmoothScrollActive) {
       rafId = 0;
       active = false;
       return;
@@ -169,9 +189,10 @@ export function mountInertiaScroll(
   };
 
   const onWheel = (e: WheelEvent) => {
-    if (e.ctrlKey || isPaused() || document.querySelector('[aria-modal="true"]')) return;
     const targetEl = e.target instanceof Element ? e.target : null;
-    if (targetEl?.closest('[data-native-scroll="true"]')) {
+    const hasModal = Boolean(document.querySelector('[aria-modal="true"]'));
+    const nativeChild = Boolean(targetEl?.closest('[data-native-scroll="true"]'));
+    if (!shouldInterceptInertiaWheel(e.ctrlKey, isPaused(), hasModal, nativeChild)) {
       return;
     }
 
@@ -190,6 +211,12 @@ export function mountInertiaScroll(
     if (programmaticScroll) return;
     const sy = window.scrollY;
     emitProgress(sy);
+    if (externalSmoothScrollActive) {
+      currentY = sy;
+      targetY = sy;
+      lastWrittenY = Math.round(sy);
+      return;
+    }
     // Only resync when external jump occurs (scrollbar drag, keyboard, anchor link)
     if (!active || Math.abs(sy - lastWrittenY) > 2) {
       currentY = sy;

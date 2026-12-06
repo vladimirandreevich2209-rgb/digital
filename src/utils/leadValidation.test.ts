@@ -50,9 +50,24 @@ test('strips angle brackets and control characters in plain text sanitization', 
   assert.equal(cleaned, 'scriptalert(1)/script Иван');
 });
 
-test('validates email, Russian phone, and telegram handle formats', () => {
+test('validates email, Russian phone, telegram and MAX handle/link formats', () => {
   assert.equal(isValidContact('cto@factory.ru'), true);
   assert.equal(isValidContact('+7 916 555-35-35'), true);
   assert.equal(isValidContact('@ivan_petrov'), true);
+  assert.equal(isValidContact('max.ru/ipulse_dv'), true);
+  assert.equal(isValidContact('t.me/ipulse_dv'), true);
+  assert.equal(isValidContact('ivan_dv'), true);
   assert.equal(isValidContact('123'), false);
+});
+
+test('normalizes preferred delivery channel cleanly', () => {
+  const res = validateLeadPayload({
+    name: 'Игорь',
+    contact: 'max.ru/igor_vvo',
+    preferredChannel: 'max',
+    consentPdn: true,
+    consentMarketing: false,
+  });
+  assert.equal(res.valid, true);
+  assert.equal(res.sanitized.preferredChannel, 'max');
 });

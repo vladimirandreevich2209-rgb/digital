@@ -1,6 +1,7 @@
-export type CookieConsentStatus = 'accepted' | 'essential' | null;
+export type CookieConsentStatus = 'accepted' | 'declined' | null;
 
-const CONSENT_STORAGE_KEY = 'orientir_cookie_consent_v1';
+const CONSENT_STORAGE_KEY = 'ipulse_cookie_consent_v1';
+const LEGACY_CONSENT_KEY = 'orientir_cookie_consent_v1';
 const METRIKA_COUNTER_ID = 98765432;
 
 declare global {
@@ -9,7 +10,7 @@ declare global {
       a?: unknown[];
       l?: number;
     };
-    __orientirMetrikaInitialized?: boolean;
+    __pulseMetrikaInitialized?: boolean;
   }
 }
 
@@ -18,9 +19,14 @@ export function getSavedCookieConsent(): CookieConsentStatus {
     return null;
   }
   try {
-    const value = window.localStorage.getItem(CONSENT_STORAGE_KEY);
-    if (value === 'accepted' || value === 'essential') {
-      return value;
+    const value =
+      window.localStorage.getItem(CONSENT_STORAGE_KEY) ??
+      window.localStorage.getItem(LEGACY_CONSENT_KEY);
+    if (value === 'accepted') {
+      return 'accepted';
+    }
+    if (value === 'declined' || value === 'essential') {
+      return 'declined';
     }
     return null;
   } catch {
@@ -49,22 +55,23 @@ export function clearCookieConsent(): void {
   }
   try {
     window.localStorage.removeItem(CONSENT_STORAGE_KEY);
+    window.localStorage.removeItem(LEGACY_CONSENT_KEY);
   } catch {
     // Ignore storage error
   }
 }
 
 /**
- * Отложенная инициализация Яндекс.Метрики строго после согласия пользователя.
+ * Отложенная инициализация Яндекс.Метрики строго после нажатия «Принять».
  * На локальной среде разработки скрипт mc.yandex.ru не загружается во избежание
  * паразитных сетевых запросов при аудите, при этом очередь window.ym формируется штатно.
  */
 export function initYandexMetrikaDeferred(): void {
-  if (typeof window === 'undefined' || window.__orientirMetrikaInitialized) {
+  if (typeof window === 'undefined' || window.__pulseMetrikaInitialized) {
     return;
   }
 
-  window.__orientirMetrikaInitialized = true;
+  window.__pulseMetrikaInitialized = true;
 
   const ymQueue = function (...args: unknown[]) {
     (ymQueue.a = ymQueue.a || []).push(args);
