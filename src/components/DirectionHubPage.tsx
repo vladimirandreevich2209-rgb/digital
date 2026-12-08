@@ -8,7 +8,16 @@ import {
   FAQ_ENTRIES,
 } from '../data/orientirData';
 import { SiteDirectionView } from '../utils/directionRouting';
+import {
+  formatCaseSlashTags,
+  getNextDirectionTransition,
+  getStaggeredCaseLayout,
+} from '../utils/pulseRhythm';
 import { setFloatingCursorLabel } from './CustomCursor';
+import { DirectionBackdropArt } from './DirectionBackdropArt';
+import { DirectionParticleCanvas } from './DirectionParticleCanvas';
+import { KineticLabel } from './KineticLabel';
+import { PulseEkgDivider } from './PulseEkgDivider';
 
 interface DirectionHubPageProps {
   direction: 'sites' | 'marketing';
@@ -81,12 +90,15 @@ export function DirectionHubPage({
 
   const activeStd = COMPLIANCE_STANDARDS[standard];
   const activeChannel = CHANNEL_MATRIX_DATA[channel];
+  const nextTransition = getNextDirectionTransition(direction);
 
   return (
     <div>
-      {/* Section 1: Atmospheric Obsidian Direction Hero */}
+      <DirectionParticleCanvas direction={direction} />
+      {/* Section 1: Atmospheric Obsidian Direction Hero + Pitcher Particle Stream */}
       <section className="pulse-dark-surface relative overflow-hidden pt-24 pb-16 text-white sm:pt-32 sm:pb-24">
-        <div className="relative mx-auto max-w-[1320px] px-4 sm:px-8">
+        <DirectionBackdropArt direction={direction} variant="hero" />
+        <div className="relative z-[2] mx-auto max-w-[1320px] px-4 sm:px-8">
           {/* Top Breadcrumb + Opposite Direction Switch */}
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/12 pb-5">
             <button
@@ -152,10 +164,14 @@ export function DirectionHubPage({
                 <button
                   type="button"
                   onClick={() => onApplyDirectionPreset(direction)}
-                  className="inline-flex min-h-[50px] w-full items-center justify-between border border-white bg-white px-6 py-3.5 text-sm font-semibold text-[#111214] transition-colors hover:border-[#2563EB] hover:bg-[#2563EB] hover:text-white"
+                  className="group btn-pulse-aura inline-flex min-h-[50px] w-full items-center justify-between border border-white bg-white px-6 py-3.5 text-sm font-semibold text-[#111214] transition-colors hover:border-[#2563EB] hover:bg-[#2563EB] hover:text-white cursor-pointer"
                 >
-                  <span>{data.ctaButton}</span>
-                  <ArrowUpRight size={16} aria-hidden="true" />
+                  <KineticLabel>{data.ctaButton}</KineticLabel>
+                  <ArrowUpRight
+                    size={16}
+                    aria-hidden="true"
+                    className="shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  />
                 </button>
               </div>
             </div>
@@ -172,29 +188,34 @@ export function DirectionHubPage({
               </div>
             ))}
           </div>
+
+          <PulseEkgDivider tone="dark" label="ЖИВОЙ ПУЛЬС НАПРАВЛЕНИЯ" className="mt-10" />
         </div>
       </section>
 
-      {/* Section 2: 3 Architectural Columns + Interactive Engineering + Cases + FAQ on Warm Stone */}
+      {/* Section 2: Formats + Interactive Engineering + Cases + FAQ on Warm Stone */}
       <section
         id="direction-packages"
-        className="pulse-stone-surface border-t border-black/10 py-24 text-[#111214] sm:py-28"
+        className="pulse-stone-surface border-t border-black/10 text-[#111214]"
       >
-        <div className="mx-auto max-w-[1320px] px-4 sm:px-8">
-          <div className="max-w-3xl">
-            <p className="font-mono-tech text-xs tracking-[0.14em] text-[#555861]">
-              [ 01 · ФОРМАТЫ И СМЕТЫ ]
-            </p>
-            <h2 className="heading-editorial mt-4 text-3xl font-extrabold tracking-tight text-[#111214] sm:text-5xl">
-              {data.packagesTitle}
-            </h2>
-            <p className="mt-4 text-sm leading-relaxed text-[#4B4E57] sm:text-base">
-              {data.packagesSubtitle}
-            </p>
-          </div>
+        {/* Band 1: Formats & Budgets */}
+        <div className="relative overflow-hidden pt-24 pb-20 sm:pt-28 sm:pb-24">
+          <DirectionBackdropArt direction={direction} variant="packages" />
+          <div className="relative z-[2] mx-auto max-w-[1320px] px-4 sm:px-8">
+            <div className="max-w-3xl">
+              <p className="font-mono-tech text-xs tracking-[0.14em] text-[#555861]">
+                [ 01 · ФОРМАТЫ И СМЕТЫ ]
+              </p>
+              <h2 className="heading-editorial mt-4 text-3xl font-extrabold tracking-tight text-[#111214] sm:text-5xl">
+                {data.packagesTitle}
+              </h2>
+              <p className="mt-4 text-sm leading-relaxed text-[#4B4E57] sm:text-base">
+                {data.packagesSubtitle}
+              </p>
+            </div>
 
-          {/* 3 Strict Architectural Columns with 1px Vertical Dividers — Zero Badge Pills */}
-          <div className="mt-12 grid grid-cols-1 divide-y divide-black/15 border-y border-black/15 lg:grid-cols-3 lg:divide-x lg:divide-y-0 lg:divide-black/15">
+            {/* 3 Strict Architectural Columns with 1px Vertical Dividers — Zero Badge Pills */}
+            <div className="mt-12 grid grid-cols-1 divide-y divide-black/15 border-y border-black/15 lg:grid-cols-3 lg:divide-x lg:divide-y-0 lg:divide-black/15">
             {data.packages.map((pkg) => (
               <article
                 key={pkg.code}
@@ -251,11 +272,16 @@ export function DirectionHubPage({
                 </div>
               </article>
             ))}
+            </div>
           </div>
+        </div>
 
-          {/* Direction-specific Interactive Contour (Zero nested cards-within-cards) */}
-          {direction === 'sites' ? (
-            <div id="direction-standards" className="mt-24 border-t border-black/12 pt-16">
+        {/* Band 2: Direction-specific Interactive Contour (Zero nested cards-within-cards) */}
+        <div id="direction-standards" className="relative overflow-hidden border-t border-black/12 py-20 sm:py-24">
+          <DirectionBackdropArt direction={direction} variant="standards" />
+          <div className="relative z-[2] mx-auto max-w-[1320px] px-4 sm:px-8">
+            {direction === 'sites' ? (
+              <div>
               <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
                 <div>
                   <p className="font-mono-tech text-xs tracking-[0.14em] text-[#555861]">
@@ -335,7 +361,7 @@ export function DirectionHubPage({
               </div>
             </div>
           ) : (
-            <div id="direction-standards" className="mt-24 border-t border-black/12 pt-16">
+            <div>
               <div className="max-w-3xl">
                 <p className="font-mono-tech text-xs tracking-[0.14em] text-[#555861]">
                   [ 02 · КОНТУР ТРАФИКА И ЗВОНКОВ ]
@@ -484,9 +510,13 @@ export function DirectionHubPage({
               </div>
             </div>
           )}
+          </div>
+        </div>
 
-          {/* Direction Cases — Matching Pitcher Editorial Passport Layout */}
-          <div id="direction-cases" className="mt-24 border-t border-black/12 pt-16">
+        {/* Band 3: Direction Cases — Editorial Passport Layout */}
+        <div id="direction-cases" className="relative overflow-hidden border-t border-black/12 py-20 sm:py-24">
+          <DirectionBackdropArt direction={direction} variant="cases" />
+          <div className="relative z-[2] mx-auto max-w-[1320px] px-4 sm:px-8">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
                 <p className="font-mono-tech text-xs tracking-[0.14em] text-[#555861]">
@@ -501,28 +531,26 @@ export function DirectionHubPage({
               </span>
             </div>
 
-            <div className="mt-12 grid grid-cols-1 gap-x-10 gap-y-16 lg:grid-cols-12">
+            <div className="mt-12 grid grid-cols-1 gap-x-10 gap-y-16 lg:grid-cols-12 lg:items-start">
               {relevantCases.map((item, idx) => {
-                const spanClass =
-                  relevantCases.length === 1
-                    ? 'lg:col-span-8'
-                    : idx % 2 === 0
-                      ? 'lg:col-span-7'
-                      : 'lg:col-span-5 lg:mt-14';
+                const layout = getStaggeredCaseLayout(relevantCases.length, idx);
+                const slashMeta = formatCaseSlashTags(item.slashTags);
                 return (
-                  <article key={item.id} className={spanClass}>
+                  <article key={item.id} className={`${layout.colSpanClass} ${layout.offsetClass}`}>
                     <button
                       type="button"
                       onClick={() => {
                         setFloatingCursorLabel(null);
                         onSelectCase(item);
                       }}
-                      onMouseEnter={() => setFloatingCursorLabel('Открыть кейс ↗')}
+                      onMouseEnter={() => setFloatingCursorLabel('Открыть паспорт ↗')}
                       onMouseLeave={() => setFloatingCursorLabel(null)}
                       aria-label={`Открыть кейс: ${item.title}`}
-                      className="group block w-full text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#111214]"
+                      className="group block w-full text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#111214] cursor-pointer"
                     >
-                      <div className="aspect-[16/10] w-full overflow-hidden rounded-sm bg-[#14161B]">
+                      <div
+                        className={`case-card-frame ${layout.aspectClass} w-full overflow-hidden rounded-lg bg-[#14161B]`}
+                      >
                         {!failedImgs[item.id] ? (
                           <img
                             src={item.imagePath}
@@ -544,14 +572,19 @@ export function DirectionHubPage({
                         )}
                       </div>
 
-                      <div className="mt-4 grid grid-cols-1 gap-3 border-t border-black/15 pt-4 sm:grid-cols-12 sm:items-baseline">
+                      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 font-mono-tech text-[11px] uppercase tracking-[0.08em] text-[#555861]">
+                        <span>{slashMeta}</span>
+                        <span className="tabular-nums">{item.code}</span>
+                      </div>
+
+                      <div className="mt-2.5 grid grid-cols-1 gap-3 border-t border-black/15 pt-3.5 sm:grid-cols-12 sm:items-baseline">
                         <div className="sm:col-span-7">
-                          <div className="font-mono-tech text-[11px] tracking-[0.08em] text-[#555861]">
-                            {item.code} · {item.domain}
-                          </div>
-                          <h3 className="mt-1.5 font-display text-xl font-extrabold leading-tight tracking-tight text-[#111214] transition-colors group-hover:text-[#2563EB] sm:text-2xl">
+                          <h3 className="font-display text-xl font-extrabold leading-tight tracking-tight text-[#111214] transition-colors group-hover:text-[#0F766E] sm:text-2xl">
                             {item.title}
                           </h3>
+                          <div className="mt-1.5 font-mono-tech text-[11px] text-[#555861]">
+                            {item.domain}
+                          </div>
                         </div>
 
                         <div className="sm:col-span-5 sm:text-right">
@@ -569,9 +602,12 @@ export function DirectionHubPage({
               })}
             </div>
           </div>
+        </div>
 
-          {/* Direction FAQ Accordion — Minimal Hairline Dividers */}
-          <div id="direction-faq" className="mt-24 grid grid-cols-1 gap-10 border-t border-black/12 pt-16 lg:grid-cols-12">
+        {/* Band 4: Direction FAQ Accordion — Minimal Hairline Dividers */}
+        <div id="direction-faq" className="relative overflow-hidden border-t border-black/12 py-20 sm:py-24">
+          <DirectionBackdropArt direction={direction} variant="faq" />
+          <div className="relative z-[2] mx-auto grid max-w-[1320px] grid-cols-1 gap-10 px-4 sm:px-8 lg:grid-cols-12">
             <div className="lg:col-span-4">
               <p className="font-mono-tech text-xs tracking-[0.14em] text-[#555861]">
                 [ 04 · ВОПРОСЫ ]
@@ -618,9 +654,11 @@ export function DirectionHubPage({
       {/* Section 3: 8-Step Swiss Numbered Table + Stack Triad on Deep Obsidian */}
       <section
         id="direction-process"
-        className="pulse-dark-surface border-t border-white/10 py-24 text-white sm:py-28"
+        className="pulse-dark-surface border-t border-white/10 text-white"
       >
-        <div className="mx-auto max-w-[1320px] px-4 sm:px-8">
+        <div className="relative overflow-hidden pt-24 pb-20 sm:pt-28 sm:pb-24">
+          <DirectionBackdropArt direction={direction} variant="process" />
+          <div className="relative z-[2] mx-auto max-w-[1320px] px-4 sm:px-8">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="font-mono-tech text-xs uppercase tracking-[0.14em] text-zinc-400">
@@ -658,38 +696,76 @@ export function DirectionHubPage({
               </div>
             ))}
           </div>
+          </div>
+        </div>
 
-          {/* Tech / Channel Stack Triad */}
-          <div className="mt-20">
-            <div className="flex flex-wrap items-center justify-between gap-4 pb-8">
-              <h3 className="font-display text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
-                {data.stackTitle}
-              </h3>
-              <button
-                type="button"
-                onClick={() => onApplyDirectionPreset(direction)}
-                className="inline-flex min-h-[46px] items-center gap-2 border border-white bg-white px-5 py-2.5 text-xs font-semibold text-[#111214] transition-colors hover:border-[#2563EB] hover:bg-[#2563EB] hover:text-white"
-              >
-                <span>{data.ctaButton}</span>
-                <ArrowUpRight size={14} aria-hidden="true" />
-              </button>
+        {/* Band 6: Tech / Channel Stack Triad + Next Direction Continuation */}
+        <div className="relative overflow-hidden border-t border-white/10 pt-20 pb-24 sm:pb-28">
+          <DirectionBackdropArt direction={direction} variant="stack" />
+          <div className="relative z-[2] mx-auto max-w-[1320px] px-4 sm:px-8">
+            <div>
+              <div className="flex flex-wrap items-center justify-between gap-4 pb-8">
+                <h3 className="font-display text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+                  {data.stackTitle}
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => onApplyDirectionPreset(direction)}
+                  className="group btn-pulse-aura inline-flex min-h-[46px] items-center gap-2 border border-white bg-white px-5 py-2.5 text-xs font-semibold text-[#111214] transition-colors hover:border-[#2563EB] hover:bg-[#2563EB] hover:text-white cursor-pointer"
+                >
+                  <KineticLabel>{data.ctaButton}</KineticLabel>
+                  <ArrowUpRight
+                    size={14}
+                    aria-hidden="true"
+                    className="shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  />
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 divide-y divide-white/12 border-y border-white/12 md:grid-cols-3 md:divide-x md:divide-y-0 md:divide-white/12">
+                {data.stackGroups.map((grp) => (
+                  <div key={grp.title} className="py-7 md:px-8 md:first:pl-0 md:last:pr-0">
+                    <div className="font-mono-tech text-xs uppercase tracking-[0.1em] text-zinc-400">
+                      {grp.title}
+                    </div>
+                    <ul className="mt-4 divide-y divide-white/8">
+                      {grp.items.map((item) => (
+                        <li key={item} className="py-2.5 text-xs text-zinc-200">
+                          {item}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
             </div>
 
-            <div className="grid grid-cols-1 divide-y divide-white/12 border-y border-white/12 md:grid-cols-3 md:divide-x md:divide-y-0 md:divide-white/12">
-              {data.stackGroups.map((grp) => (
-                <div key={grp.title} className="py-7 md:px-8 md:first:pl-0 md:last:pr-0">
-                  <div className="font-mono-tech text-xs uppercase tracking-[0.1em] text-zinc-400">
-                    {grp.title}
+            {/* Emotion-inspired Next Direction Continuation Trigger */}
+            <div className="mt-20 border-t border-white/12 pt-14">
+              <button
+                type="button"
+                data-testid="direction-next-continuation"
+                onClick={() => onSelectDirection(nextTransition.targetView)}
+                className="group flex w-full flex-col justify-between gap-6 border border-white/12 bg-white/[0.02] p-7 text-left transition-colors hover:border-emerald-400/50 hover:bg-white/[0.04] sm:flex-row sm:items-center sm:p-10 cursor-pointer"
+              >
+                <div className="space-y-2">
+                  <div className="font-mono-tech text-[11px] uppercase tracking-[0.14em] text-zinc-400">
+                    {nextTransition.kicker}
                   </div>
-                  <ul className="mt-4 divide-y divide-white/8">
-                    {grp.items.map((item) => (
-                      <li key={item} className="py-2.5 text-xs text-zinc-200">
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
+                  <div className="font-display text-2xl font-extrabold tracking-tight text-white transition-colors group-hover:text-emerald-300 sm:text-4xl">
+                    {nextTransition.title} <span aria-hidden="true">↳</span>
+                  </div>
+                  <p className="max-w-xl text-xs leading-relaxed text-zinc-400 sm:text-sm">
+                    {nextTransition.subtitle}
+                  </p>
                 </div>
-              ))}
+
+                <span className="btn-pulse-aura inline-flex min-h-[48px] shrink-0 items-center gap-2 rounded-full border border-white/25 bg-white px-5 py-3 text-xs font-bold text-[#111214] whitespace-nowrap">
+                  <KineticLabel trailing={<ArrowRight size={14} aria-hidden="true" />}>
+                    {nextTransition.ctaLabel}
+                  </KineticLabel>
+                </span>
+              </button>
             </div>
           </div>
         </div>

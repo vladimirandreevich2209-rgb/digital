@@ -1,10 +1,14 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { Component, lazy, ReactNode, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import type { DualLayerCase } from './data/orientirData';
 import type { LegalDocTab } from './components/ConfiguratorLeadSection';
+import { CaseTransitionModal } from './components/CaseTransitionModal';
 import { CookieBanner } from './components/CookieBanner';
 import { CustomCursor, setFloatingCursorLabel } from './components/CustomCursor';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
+import { OverviewParticleCanvas } from './components/OverviewParticleCanvas';
+import { PrivacyPolicyModal } from './components/PrivacyPolicyModal';
+import { SitePulseEngine } from './components/SitePulseEngine';
 import {
   clearCookieConsent,
   CookieConsentStatus,
@@ -17,44 +21,91 @@ import {
   parseDirectionFromHash,
   SiteDirectionView,
 } from './utils/directionRouting';
+import { importWithRetry } from './utils/lazyRetry';
 import { mountInertiaScroll } from './utils/inertiaScroll';
 
 const loadManifestoCases = () =>
-  import('./components/ManifestoCasesSection').then((m) => ({
-    default: m.ManifestoCasesSection,
-  }));
+  importWithRetry(() =>
+    import('./components/ManifestoCasesSection').then((m) => ({
+      default: m.ManifestoCasesSection,
+    }))
+  );
 const loadServicesPricing = () =>
-  import('./components/ServicesPricingSection').then((m) => ({
-    default: m.ServicesPricingSection,
-  }));
+  importWithRetry(() =>
+    import('./components/ServicesPricingSection').then((m) => ({
+      default: m.ServicesPricingSection,
+    }))
+  );
 const loadConfiguratorLead = () =>
-  import('./components/ConfiguratorLeadSection').then((m) => ({
-    default: m.ConfiguratorLeadSection,
-  }));
+  importWithRetry(() =>
+    import('./components/ConfiguratorLeadSection').then((m) => ({
+      default: m.ConfiguratorLeadSection,
+    }))
+  );
 const loadFooter = () =>
-  import('./components/Footer').then((m) => ({
-    default: m.Footer,
-  }));
+  importWithRetry(() =>
+    import('./components/Footer').then((m) => ({
+      default: m.Footer,
+    }))
+  );
 const loadDirectionHub = () =>
-  import('./components/DirectionHubPage').then((m) => ({
-    default: m.DirectionHubPage,
-  }));
-const loadCaseModal = () =>
-  import('./components/CaseTransitionModal').then((m) => ({
-    default: m.CaseTransitionModal,
-  }));
-const loadPrivacyModal = () =>
-  import('./components/PrivacyPolicyModal').then((m) => ({
-    default: m.PrivacyPolicyModal,
-  }));
+  importWithRetry(() =>
+    import('./components/DirectionHubPage').then((m) => ({
+      default: m.DirectionHubPage,
+    }))
+  );
 
 const ManifestoCasesSection = lazy(loadManifestoCases);
 const ServicesPricingSection = lazy(loadServicesPricing);
 const ConfiguratorLeadSection = lazy(loadConfiguratorLead);
 const Footer = lazy(loadFooter);
 const DirectionHubPage = lazy(loadDirectionHub);
-const CaseTransitionModal = lazy(loadCaseModal);
-const PrivacyPolicyModal = lazy(loadPrivacyModal);
+
+class ChunkErrorBoundary extends Component<
+  { children: ReactNode; onRecover?: () => void },
+  { hasError: boolean }
+> {
+  state = { hasError: false };
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="pulse-dark-surface flex min-h-[320px] flex-col items-center justify-center gap-4 px-6 py-16 text-center text-white">
+          <p className="font-mono-tech text-xs uppercase tracking-[0.12em] text-zinc-400">
+            Соединение с модулем прервалось
+          </p>
+          <p className="max-w-md text-sm text-zinc-300">
+            Сервер обновил сборку или временно потеряна сеть. Нажмите ниже, чтобы загрузить раздел заново.
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                this.setState({ hasError: false });
+                this.props.onRecover?.();
+              }}
+              className="min-h-[42px] rounded-full bg-white px-5 py-2 text-xs font-bold text-[#0E0E10] transition-colors hover:bg-zinc-200 cursor-pointer"
+            >
+              Повторить загрузку
+            </button>
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="min-h-[42px] rounded-full border border-white/20 px-5 py-2 text-xs font-semibold text-zinc-200 transition-colors hover:border-white/45 cursor-pointer"
+            >
+              Обновить страницу
+            </button>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
 
 function parseLegalTabFromPath(pathname: string): LegalDocTab | null {
   const clean = pathname.replace(/\/+$/, '').toLowerCase();
@@ -109,10 +160,11 @@ export default function App() {
   // Warm below-the-fold and interactive chunks right after first paint (non-blocking)
   useEffect(() => {
     const warmBelowFold = () => {
-      void loadManifestoCases();
-      void loadServicesPricing();
-      void loadConfiguratorLead();
-      void loadFooter();
+      void loadManifestoCases().catch(() => {});
+      void loadServicesPricing().catch(() => {});
+      void loadConfiguratorLead().catch(() => {});
+      void loadFooter().catch(() => {});
+      void loadDirectionHub().catch(() => {});
     };
     const w = window as Window & {
       requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
@@ -131,11 +183,13 @@ export default function App() {
     const match = window.location.hash.match(/^#case=([a-z0-9-]+)$/i);
     if (!match) return;
     let active = true;
-    import('./data/orientirData').then(({ DUAL_LAYER_CASES }) => {
-      if (!active) return;
-      const found = DUAL_LAYER_CASES.find((c) => c.id === match[1]) ?? null;
-      if (found) setSelectedCase(found);
-    });
+    importWithRetry(() => import('./data/orientirData'))
+      .then(({ DUAL_LAYER_CASES }) => {
+        if (!active) return;
+        const found = DUAL_LAYER_CASES.find((c) => c.id === match[1]) ?? null;
+        if (found) setSelectedCase(found);
+      })
+      .catch(() => {});
     return () => {
       active = false;
     };
@@ -159,10 +213,12 @@ export default function App() {
       const hash = window.location.hash;
       const caseMatch = hash.match(/^#case=([a-z0-9-]+)$/i);
       if (caseMatch) {
-        import('./data/orientirData').then(({ DUAL_LAYER_CASES }) => {
-          const found = DUAL_LAYER_CASES.find((c) => c.id === caseMatch[1]) ?? null;
-          setSelectedCase(found);
-        });
+        importWithRetry(() => import('./data/orientirData'))
+          .then(({ DUAL_LAYER_CASES }) => {
+            const found = DUAL_LAYER_CASES.find((c) => c.id === caseMatch[1]) ?? null;
+            setSelectedCase(found);
+          })
+          .catch(() => {});
         return;
       }
       if (selectedCase) {
@@ -344,70 +400,81 @@ export default function App() {
         activeDirection={activeDirection}
         onSelectDirection={handleSelectDirection}
       />
+      <SitePulseEngine activeDirection={activeDirection} />
 
       <main>
         {activeDirection === 'overview' ? (
           <>
+            <OverviewParticleCanvas />
             <HeroSection onSelectDirection={handleSelectDirection} />
-            <Suspense fallback={<div className="pulse-stone-surface min-h-[900px]" />}>
-              <ManifestoCasesSection onSelectCase={handleSelectCase} />
-              <ServicesPricingSection
-                onSelectServicePackage={handleSelectServicePackage}
-                onSelectDirection={handleSelectDirection}
-              />
-            </Suspense>
+            <ChunkErrorBoundary>
+              <Suspense fallback={<div className="pulse-stone-surface min-h-[900px]" />}>
+                <ManifestoCasesSection
+                  onSelectCase={handleSelectCase}
+                  onSelectDirection={handleSelectDirection}
+                />
+                <ServicesPricingSection
+                  onSelectServicePackage={handleSelectServicePackage}
+                  onSelectDirection={handleSelectDirection}
+                />
+              </Suspense>
+            </ChunkErrorBoundary>
           </>
         ) : (
-          <Suspense fallback={<div className="pulse-dark-surface min-h-screen" />}>
-            <DirectionHubPage
-              direction={activeDirection}
-              onSelectDirection={handleSelectDirection}
-              onSelectCase={handleSelectCase}
-              onApplyDirectionPreset={handleApplyDirectionPreset}
-            />
-          </Suspense>
+          <ChunkErrorBoundary onRecover={() => setActiveDirection(activeDirection)}>
+            <Suspense fallback={<div className="pulse-dark-surface min-h-screen" />}>
+              <DirectionHubPage
+                direction={activeDirection}
+                onSelectDirection={handleSelectDirection}
+                onSelectCase={handleSelectCase}
+                onApplyDirectionPreset={handleApplyDirectionPreset}
+              />
+            </Suspense>
+          </ChunkErrorBoundary>
         )}
 
-        <Suspense fallback={<div className="pulse-stone-surface min-h-[680px]" />}>
-          <ConfiguratorLeadSection
-            selectedPackage={selectedPackage}
-            onClearPackage={() => setSelectedPackage(null)}
-            externalNote={externalNote}
-            externalNoteNonce={externalNoteNonce}
-            presetDirection={presetDirection}
-            presetNonce={presetNonce}
-            onOpenPrivacy={handleOpenLegalDoc}
-          />
-        </Suspense>
+        <ChunkErrorBoundary>
+          <Suspense fallback={<div className="pulse-stone-surface min-h-[680px]" />}>
+            <ConfiguratorLeadSection
+              selectedPackage={selectedPackage}
+              onClearPackage={() => setSelectedPackage(null)}
+              externalNote={externalNote}
+              externalNoteNonce={externalNoteNonce}
+              presetDirection={presetDirection}
+              presetNonce={presetNonce}
+              backdropDirection={activeDirection === 'overview' ? null : activeDirection}
+              onOpenPrivacy={handleOpenLegalDoc}
+            />
+          </Suspense>
+        </ChunkErrorBoundary>
       </main>
 
-      <Suspense fallback={null}>
-        <Footer
-          onOpenPrivacyPolicy={handleOpenLegalDoc}
-          onResetCookies={handleResetCookies}
-          onSelectDirection={handleSelectDirection}
-        />
-      </Suspense>
-
-      {selectedCase && (
+      <ChunkErrorBoundary>
         <Suspense fallback={null}>
-          <CaseTransitionModal
-            caseItem={selectedCase}
-            onClose={handleCloseCase}
-            onApplyToProject={handleApplyCaseToProject}
+          <Footer
+            onOpenPrivacyPolicy={handleOpenLegalDoc}
+            onResetCookies={handleResetCookies}
+            onSelectDirection={handleSelectDirection}
+            backdropDirection={activeDirection === 'overview' ? null : activeDirection}
           />
         </Suspense>
+      </ChunkErrorBoundary>
+
+      {selectedCase && (
+        <CaseTransitionModal
+          caseItem={selectedCase}
+          onClose={handleCloseCase}
+          onApplyToProject={handleApplyCaseToProject}
+        />
       )}
 
       {privacyOpen && (
-        <Suspense fallback={null}>
-          <PrivacyPolicyModal
-            open={privacyOpen}
-            activeTab={legalModalTab}
-            onChangeTab={handleChangeLegalTab}
-            onClose={handleCloseLegalModal}
-          />
-        </Suspense>
+        <PrivacyPolicyModal
+          open={privacyOpen}
+          activeTab={legalModalTab}
+          onChangeTab={handleChangeLegalTab}
+          onClose={handleCloseLegalModal}
+        />
       )}
 
       {cookieConsent === null && (

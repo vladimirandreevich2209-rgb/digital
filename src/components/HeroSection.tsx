@@ -4,6 +4,7 @@ import { SiteDirectionView } from '../utils/directionRouting';
 import { PORTAL_DURATION_MS, PulseDirectionMode } from '../utils/pulseSphereMath';
 import { setFloatingCursorLabel } from './CustomCursor';
 import { HeroPulseSphere, SpherePointerState } from './HeroPulseSphere';
+import { KineticLabel } from './KineticLabel';
 
 interface HeroSectionProps {
   onSelectDirection: (view: SiteDirectionView) => void;
@@ -123,7 +124,7 @@ export function HeroSection({ onSelectDirection }: HeroSectionProps) {
     setLaunchingSide(side);
 
     // Preload destination page chunk immediately so there is zero flash after portal dive
-    void import('./DirectionHubPage');
+    void import('./DirectionHubPage').catch(() => {});
 
     const prefersReduced =
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
@@ -170,6 +171,11 @@ export function HeroSection({ onSelectDirection }: HeroSectionProps) {
       onPointerLeave={handlePointerLeaveSection}
       className="pulse-hero-surface relative flex h-[100svh] min-h-[620px] max-h-[960px] w-full flex-col justify-between overflow-hidden pt-16 select-none"
     >
+      <div
+        data-overview-anchor="hero-handoff"
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 select-none"
+      />
       {/* Subtle Astrolabe Orbital Rings Backdrop */}
       <svg
         className="pointer-events-none absolute inset-0 z-0 h-full w-full opacity-[0.18]"
@@ -317,14 +323,19 @@ export function HeroSection({ onSelectDirection }: HeroSectionProps) {
                     ? `translate3d(${pillCenterX}px, 0, 0) translateX(-50%)`
                     : 'translate3d(50vw, 0, 0) translateX(-50%) scale(0.94)',
               }}
-              className={`absolute top-0 left-0 inline-flex min-h-[42px] items-center gap-2 rounded-full border border-[rgba(16,185,129,0.5)] bg-[#0A0D12]/92 px-5 py-2.5 text-xs font-semibold text-white whitespace-nowrap shadow-[0_8px_24px_-6px_rgba(16,185,129,0.28)] transition-[transform,opacity,background-color,border-color] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:border-emerald-400 hover:bg-emerald-500/15 cursor-pointer ${
+              className={`group btn-pulse-aura absolute top-0 left-0 inline-flex min-h-[42px] items-center gap-2 rounded-full border border-[rgba(16,185,129,0.5)] bg-[#0A0D12]/92 px-5 py-2.5 text-xs font-semibold text-white whitespace-nowrap transition-[transform,opacity,background-color,border-color,box-shadow] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:border-emerald-400 hover:bg-emerald-500/15 cursor-pointer ${
                 focusSide && pillCenterX !== null
                   ? 'opacity-100 pointer-events-auto'
                   : 'opacity-0 pointer-events-none'
               }`}
             >
-              <span>Открыть раздел</span>
-              <ArrowUpRight size={14} className="text-emerald-300" aria-hidden="true" />
+              <KineticLabel
+                trailing={
+                  <ArrowUpRight size={14} className="text-emerald-300" aria-hidden="true" />
+                }
+              >
+                Открыть раздел
+              </KineticLabel>
             </button>
           </div>
         </div>
@@ -350,10 +361,15 @@ export function HeroSection({ onSelectDirection }: HeroSectionProps) {
                 type="button"
                 data-testid="hero-mobile-open-btn"
                 onClick={() => openDirection('sites')}
-                className="mt-3.5 inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[rgba(16,185,129,0.5)] bg-[#0A0D12]/92 px-5 py-2.5 text-xs font-semibold text-white whitespace-nowrap shadow-[0_8px_24px_-6px_rgba(16,185,129,0.28)] transition-colors hover:border-emerald-400 hover:bg-emerald-500/15 cursor-pointer"
+                className="group btn-pulse-aura mt-3.5 inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[rgba(16,185,129,0.5)] bg-[#0A0D12]/92 px-5 py-2.5 text-xs font-semibold text-white whitespace-nowrap transition-colors hover:border-emerald-400 hover:bg-emerald-500/15 cursor-pointer"
               >
-                <span>Открыть раздел</span>
-                <ArrowUpRight size={14} className="text-emerald-300" aria-hidden="true" />
+                <KineticLabel
+                  trailing={
+                    <ArrowUpRight size={14} className="text-emerald-300" aria-hidden="true" />
+                  }
+                >
+                  Открыть раздел
+                </KineticLabel>
               </button>
             )}
           </div>
@@ -374,10 +390,15 @@ export function HeroSection({ onSelectDirection }: HeroSectionProps) {
                 type="button"
                 data-testid="hero-mobile-open-btn"
                 onClick={() => openDirection('marketing')}
-                className="mt-3.5 inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[rgba(16,185,129,0.5)] bg-[#0A0D12]/92 px-5 py-2.5 text-xs font-semibold text-white whitespace-nowrap shadow-[0_8px_24px_-6px_rgba(16,185,129,0.28)] transition-colors hover:border-emerald-400 hover:bg-emerald-500/15 cursor-pointer"
+                className="group btn-pulse-aura mt-3.5 inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[rgba(16,185,129,0.5)] bg-[#0A0D12]/92 px-5 py-2.5 text-xs font-semibold text-white whitespace-nowrap transition-colors hover:border-emerald-400 hover:bg-emerald-500/15 cursor-pointer"
               >
-                <span>Открыть раздел</span>
-                <ArrowUpRight size={14} className="text-emerald-300" aria-hidden="true" />
+                <KineticLabel
+                  trailing={
+                    <ArrowUpRight size={14} className="text-emerald-300" aria-hidden="true" />
+                  }
+                >
+                  Открыть раздел
+                </KineticLabel>
               </button>
             )}
           </div>

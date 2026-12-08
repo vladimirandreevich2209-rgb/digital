@@ -1,5 +1,5 @@
 import { ArrowUpRight, Check, Phone, Send, SlidersHorizontal, X } from 'lucide-react';
-import { FormEvent, useEffect, useMemo, useState } from 'react';
+import { FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { ORIENTIR_CONTACTS } from '../data/orientirData';
 import { DIRECTION_CONTENT } from '../data/directionData';
 import {
@@ -10,12 +10,15 @@ import {
   PreferredContactChannel,
   validateLeadPayload,
 } from '../utils/leadValidation';
+import { emitConfiguratorReaction } from '../utils/overviewParticleEngine';
 import {
   ChannelId,
   LegalEntityMode,
   recommendTariffConfig,
   SituationId,
 } from '../utils/tariffConfigurator';
+import { DirectionBackdropArt } from './DirectionBackdropArt';
+import { KineticLabel } from './KineticLabel';
 
 export type LegalDocTab = 'privacy' | 'consent' | 'marketing-consent';
 
@@ -26,6 +29,7 @@ interface ConfiguratorLeadSectionProps {
   externalNoteNonce: number;
   presetDirection?: 'sites' | 'marketing' | null;
   presetNonce?: number;
+  backdropDirection?: 'sites' | 'marketing' | null;
   onOpenPrivacy: (tab?: LegalDocTab) => void;
 }
 
@@ -67,6 +71,7 @@ export function ConfiguratorLeadSection({
   externalNoteNonce,
   presetDirection = null,
   presetNonce = 0,
+  backdropDirection = null,
   onOpenPrivacy,
 }: ConfiguratorLeadSectionProps) {
   const [name, setName] = useState('');
@@ -117,6 +122,22 @@ export function ConfiguratorLeadSection({
       }),
     [situation, channels, legalMode]
   );
+
+  const cfgNonceRef = useRef(0);
+  const cfgMountedRef = useRef(false);
+
+  useEffect(() => {
+    if (!cfgMountedRef.current) {
+      cfgMountedRef.current = true;
+      return;
+    }
+    const mktCount = channels.filter(
+      (c) => c === 'direct' || c === 'maps' || c === 'farpost' || c === 'calltracking'
+    ).length;
+    const share = channels.length > 0 ? mktCount / channels.length : 0.5;
+    cfgNonceRef.current += 1;
+    emitConfiguratorReaction(channels.length, share, cfgNonceRef.current);
+  }, [channels, situation, legalMode, showCalculator]);
 
   const toggleChannel = (id: ChannelId) => {
     setChannels((prev) =>
@@ -226,9 +247,18 @@ export function ConfiguratorLeadSection({
     <section
       id="lead-form"
       aria-labelledby="diagnostic-section-heading"
-      className="pulse-stone-surface border-t border-black/12 pt-20 pb-10 text-[#111214] sm:pt-24 sm:pb-12"
+      className="pulse-stone-surface relative overflow-hidden border-t border-black/12 pt-20 pb-10 text-[#111214] sm:pt-24 sm:pb-12"
     >
-      <div className="mx-auto max-w-[1320px] px-4 sm:px-8">
+      {backdropDirection ? (
+        <DirectionBackdropArt direction={backdropDirection} variant="lead" />
+      ) : (
+        <div
+          data-overview-anchor="lead"
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-full max-h-[860px] select-none"
+        />
+      )}
+      <div className="relative z-[2] mx-auto max-w-[1320px] px-4 sm:px-8">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
           {/* Left Column: Free 10-min Video Audit Value Proposition */}
           <div className="flex flex-col justify-between lg:col-span-6">
@@ -613,11 +643,11 @@ export function ConfiguratorLeadSection({
                   type="submit"
                   disabled={submitting}
                   data-testid="lead-submit-btn"
-                  className="btn-pacific-cta flex min-h-[54px] w-full items-center justify-center gap-2 px-6 py-3.5 text-sm font-semibold whitespace-nowrap cursor-pointer disabled:opacity-60"
+                  className="group btn-pacific-cta btn-pulse-aura flex min-h-[54px] w-full items-center justify-center gap-2 px-6 py-3.5 text-sm font-semibold whitespace-nowrap cursor-pointer disabled:opacity-60"
                 >
-                  <span>
+                  <KineticLabel>
                     {submitting ? 'Отправка заявки...' : DIAGNOSTIC_SECTION_META.submitLabel}
-                  </span>
+                  </KineticLabel>
                 </button>
 
                 <p className="text-center font-mono-tech text-[11px] text-[#555861]">

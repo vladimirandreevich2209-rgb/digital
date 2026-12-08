@@ -42,8 +42,8 @@ export function HeroPulseSphere({
   const portalTriggerRef = useRef<((side: PulseDirectionMode | null) => void) | null>(null);
 
   const mesh = useMemo(() => buildGeodesicSphereMesh(1), []);
-  const particles = useMemo(() => buildHarmonicParticles(460), []);
-  const accretionDust = useMemo(() => buildAccretionParticles(220), []);
+  const particles = useMemo(() => buildHarmonicParticles(260), []);
+  const accretionDust = useMemo(() => buildAccretionParticles(150), []);
 
   useEffect(() => {
     const prev = launchingSideRef.current;
@@ -164,7 +164,7 @@ export function HeroPulseSphere({
       const layout = computeLayout(Math.max(w, 280), Math.max(h, 320), isLaunching);
       width = layout.boxW;
       height = layout.boxH;
-      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      dpr = Math.min(window.devicePixelRatio || 1, 1.25);
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       canvas.style.width = `${width}px`;
@@ -436,7 +436,7 @@ export function HeroPulseSphere({
       for (let arm = 0; arm < 3; arm++) {
         const armOffset = (arm * Math.PI * 2) / 3;
         ctx.beginPath();
-        const steps = 42;
+        const steps = 84;
         for (let s = 0; s <= steps; s++) {
           const u = s / steps;
           const rArm =
@@ -602,7 +602,7 @@ export function HeroPulseSphere({
       const cx = width * 0.5;
       const cy = height * 0.5;
 
-      const fade = Math.max(0, 1 - scrollDissolve * 0.85);
+      const fade = Math.max(0, 1 - scrollDissolve * 1.15);
       if (fade <= 0.01) return;
       ctx.globalAlpha = fade;
 
@@ -842,8 +842,12 @@ export function HeroPulseSphere({
             const x = xs[j];
             const y = ys[j];
             const r = rs[j];
-            ctx.moveTo(x + r, y);
-            ctx.arc(x, y, r, 0, Math.PI * 2);
+            if (r < 1.35) {
+              ctx.rect(x - r, y - r, r * 2, r * 2);
+            } else {
+              ctx.moveTo(x + r, y);
+              ctx.arc(x, y, r, 0, Math.PI * 2);
+            }
           }
           ctx.fillStyle =
             band === 0
@@ -926,7 +930,8 @@ export function HeroPulseSphere({
             { threshold: 0.03 }
           )
         : null;
-    observer?.observe(canvas);
+    const observedTarget = canvas.parentElement ?? canvas;
+    observer?.observe(observedTarget);
 
     const onVisibility = () => {
       if (!document.hidden && isVisible && !prefersReduced && !rafId && !paceTimerId) {

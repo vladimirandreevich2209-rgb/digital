@@ -35,6 +35,7 @@ export interface DualLayerCase {
   tags: Exclude<CaseFilterTag, 'all'>[];
   directions: ('sites' | 'marketing')[];
   code: string;
+  slashTags: string[];
   domain: string;
   liveUrl?: string;
   location: string;
@@ -169,7 +170,8 @@ export const DUAL_LAYER_CASES: DualLayerCase[] = [
     id: 'nakhodka-autoservice',
     tags: ['site-traffic', 'calltracking'],
     directions: ['sites', 'marketing'],
-    code: 'CASE 01 / АВТОСЕРВИС',
+    code: 'PRJCT /01',
+    slashTags: ['UI/UX', 'Статика 152-ФЗ', 'Коллтрекинг'],
     domain: 'auto-service-nakhodka.ru',
     location: 'Находка · NDA',
     title: 'Кузовной ремонт и техническое обслуживание иномарок',
@@ -214,7 +216,8 @@ export const DUAL_LAYER_CASES: DualLayerCase[] = [
     id: 'bioguard-v4-shield',
     tags: ['site-traffic', 'b2b'],
     directions: ['sites', 'marketing'],
-    code: 'CASE 02 / DEEP-TECH · WEBGL',
+    code: 'PRJCT /02',
+    slashTags: ['WebGL 3D', 'Frontend', 'Deep-Tech'],
     domain: 'vladimirandreevich2209-rgb.github.io/Bio',
     liveUrl: 'https://vladimirandreevich2209-rgb.github.io/Bio/',
     location: 'РФ / ДФО · Hardware & VC',
@@ -260,7 +263,8 @@ export const DUAL_LAYER_CASES: DualLayerCase[] = [
     id: 'slotis-ai-ecosystem',
     tags: ['site-traffic', 'calltracking', 'b2b'],
     directions: ['sites', 'marketing'],
-    code: 'CASE 03 / WELLNESS AI · PWA',
+    code: 'PRJCT /03',
+    slashTags: ['PWA', 'AI-симулятор', '152-ФЗ'],
     domain: 'vladimirandreevich2209-rgb.github.io/slotis',
     liveUrl: 'https://vladimirandreevich2209-rgb.github.io/slotis/',
     location: 'РФ / СНГ · Skolkovo & 152-ФЗ',
@@ -306,7 +310,8 @@ export const DUAL_LAYER_CASES: DualLayerCase[] = [
     id: 'nakhodka-barbershop-mmc',
     tags: ['site-traffic'],
     directions: ['sites'],
-    code: 'CASE 04 / БАРБЕРШОП MMC',
+    code: 'PRJCT /04',
+    slashTags: ['UI/UX', 'Стандарт А', 'YClients'],
     domain: 'vladimirandreevich2209-rgb.github.io/barber',
     liveUrl: 'https://vladimirandreevich2209-rgb.github.io/barber/',
     location: 'Находка · ул. Комсомольская, 32Б',
@@ -446,5 +451,51 @@ export const FAQ_ENTRIES: FaqEntry[] = [
     question: 'Как быстро вносятся правки без админки?',
     answer:
       'Обновление цен, акций или кейсов занимает 1–2 часа в рабочем чате либо по договору сопровождения. Весь исходный код передаётся вам — сайт не привязан к закрытой проприетарной платформе.',
+  },
+];
+
+export interface CapabilityIndexItem {
+  code: string;
+  title: string;
+  outcome: string;
+  target: 'sites' | 'marketing' | 'services';
+}
+
+export const CAPABILITY_INDEX: CapabilityIndexItem[] = [
+  {
+    code: '(001)',
+    title: 'Статика без CMS и нулевой CDN',
+    outcome: '0.28 сек загрузка · PageSpeed 99',
+    target: 'sites',
+  },
+  {
+    code: '(002)',
+    title: 'Комплаенс 152-ФЗ и 38-ФЗ (Стандарты А / Б)',
+    outcome: 'Локальные шрифты + шлюз в РФ',
+    target: 'sites',
+  },
+  {
+    code: '(003)',
+    title: 'GEO / AEO-архитектура под ИИ-поиск',
+    outcome: 'Ответы в Яндекс и нейросетях',
+    target: 'services',
+  },
+  {
+    code: '(004)',
+    title: 'Яндекс Директ, 2ГИС ТОП-3 и FarPost',
+    outcome: '−34% CPL по Приморью и ДВ',
+    target: 'marketing',
+  },
+  {
+    code: '(005)',
+    title: 'Коллтрекинг +7 (423) и аудит звонков',
+    outcome: 'Потери обращений 40% → <6%',
+    target: 'marketing',
+  },
+  {
+    code: '(006)',
+    title: 'CRM, Telegram-боты и расчёт по ЭДО',
+    outcome: 'Договор с ООО · Диадок / СБИС',
+    target: 'services',
   },
 ];

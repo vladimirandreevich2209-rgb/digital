@@ -4,17 +4,21 @@ import { ORIENTIR_CONTACTS } from '../data/orientirData';
 import { SiteDirectionView } from '../utils/directionRouting';
 import { getVladivostokWorkStatus, getZoneTimeInfo } from '../utils/footerTime';
 import type { LegalDocTab } from './ConfiguratorLeadSection';
+import { DirectionBackdropArt } from './DirectionBackdropArt';
+import { KineticLabel } from './KineticLabel';
 
 interface FooterProps {
   onOpenPrivacyPolicy: (tab?: LegalDocTab) => void;
   onResetCookies: () => void;
   onSelectDirection: (view: SiteDirectionView, anchor?: string) => void;
+  backdropDirection?: 'sites' | 'marketing' | null;
 }
 
 export function Footer({
   onOpenPrivacyPolicy,
   onResetCookies,
   onSelectDirection,
+  backdropDirection = null,
 }: FooterProps) {
   const [now, setNow] = useState<Date>(() => new Date());
   const [copied, setCopied] = useState(false);
@@ -111,8 +115,17 @@ export function Footer({
 
   return (
     <div className="pulse-stone-surface">
-      <footer className="pulse-footer-surface rounded-t-[20px] pt-16 pb-8 text-zinc-400 shadow-[inset_0_1px_0_rgba(255,255,255,0.09)] md:rounded-t-[32px] md:pt-24">
-        <div className="mx-auto max-w-[1320px] px-4 sm:px-8">
+      <footer className="pulse-footer-surface relative overflow-hidden rounded-t-[20px] pt-16 pb-8 text-zinc-400 shadow-[inset_0_1px_0_rgba(255,255,255,0.09)] md:rounded-t-[32px] md:pt-24">
+        {backdropDirection ? (
+          <DirectionBackdropArt direction={backdropDirection} variant="footer" />
+        ) : (
+          <div
+            data-overview-anchor="footer"
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-full max-h-[860px] select-none"
+          />
+        )}
+        <div className="relative z-[2] mx-auto max-w-[1320px] px-4 sm:px-8">
           {/* Tier 1: Final CTA («Живой Пульс») */}
           <div className="grid grid-cols-1 gap-8 border-b border-white/[0.08] pb-12 lg:grid-cols-12 lg:items-end lg:pb-14">
             <div className="space-y-5 lg:col-span-6">
@@ -145,10 +158,11 @@ export function Footer({
                 type="button"
                 onClick={handleStartDiagnostic}
                 data-testid="footer-cta-diagnostic"
-                className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-bold text-[#0E0E10] whitespace-nowrap shrink-0 transition-all duration-200 hover:bg-zinc-200 active:scale-[0.98] cursor-pointer"
+                className="group btn-pulse-aura inline-flex min-h-[48px] items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-bold text-[#0E0E10] whitespace-nowrap shrink-0 transition-all duration-200 hover:bg-zinc-200 active:scale-[0.98] cursor-pointer"
               >
-                <span>Запустить диагностику</span>
-                <ArrowRight size={16} aria-hidden="true" />
+                <KineticLabel trailing={<ArrowRight size={16} aria-hidden="true" />}>
+                  Запустить диагностику
+                </KineticLabel>
               </button>
 
               <div className="inline-flex items-center rounded-full border border-white/15 bg-white/[0.03] p-1">
@@ -157,10 +171,11 @@ export function Footer({
                   target="_blank"
                   rel="noopener noreferrer"
                   data-testid="footer-cta-messenger"
-                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium text-white whitespace-nowrap shrink-0 transition-colors hover:bg-white/[0.08]"
+                  className="group inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium text-white whitespace-nowrap shrink-0 transition-colors hover:bg-white/[0.08]"
                 >
-                  <span>{secondaryMessengerLabel}</span>
-                  <ArrowUpRight size={15} aria-hidden="true" />
+                  <KineticLabel trailing={<ArrowUpRight size={15} aria-hidden="true" />}>
+                    {secondaryMessengerLabel}
+                  </KineticLabel>
                 </a>
 
                 <div
@@ -533,15 +548,11 @@ export function Footer({
                 © 2026 {ORIENTIR_CONTACTS.brand} · ООО «iPulse» · Договор с ИП и ООО · ЭДО (Диадок / СБИС)
               </span>
               <div className="flex flex-wrap items-center gap-2 font-mono-tech text-[10px] text-zinc-400">
-                <span className="rounded-md border border-white/10 bg-white/[0.03] px-2 py-0.5">
-                  Zero-CDN
-                </span>
-                <span className="rounded-md border border-white/10 bg-white/[0.03] px-2 py-0.5">
-                  Локальные шрифты
-                </span>
-                <span className="rounded-md border border-white/10 bg-white/[0.03] px-2 py-0.5">
-                  152-ФЗ и 38-ФЗ
-                </span>
+                <span>Zero-CDN</span>
+                <span aria-hidden="true">·</span>
+                <span>Локальные шрифты</span>
+                <span aria-hidden="true">·</span>
+                <span>152-ФЗ и 38-ФЗ</span>
               </div>
             </div>
           </div>

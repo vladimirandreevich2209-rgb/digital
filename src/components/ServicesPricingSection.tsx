@@ -8,6 +8,8 @@ import {
   SERVICES_SECTION_META,
 } from '../data/servicesData';
 import { SiteDirectionView } from '../utils/directionRouting';
+import { KineticLabel } from './KineticLabel';
+import { PulseEkgDivider } from './PulseEkgDivider';
 
 interface ServicesPricingSectionProps {
   onSelectServicePackage: (label: string, summary?: string) => void;
@@ -39,9 +41,14 @@ export function ServicesPricingSection({
     <section
       id="services"
       aria-labelledby="services-section-heading"
-      className="pulse-dark-surface border-t border-white/10 py-24 text-white sm:py-32"
+      className="pulse-dark-surface relative overflow-hidden border-t border-white/10 py-24 text-white sm:py-32"
     >
-      <div className="mx-auto max-w-[1320px] px-4 sm:px-8">
+      <div
+        data-overview-anchor="services"
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-full max-h-[860px] select-none"
+      />
+      <div className="relative z-[2] mx-auto max-w-[1320px] px-4 sm:px-8">
         {/* Header: Kicker + Balanced H2 + Concrete Subtitle */}
         <div className="grid grid-cols-1 gap-8 border-b border-white/12 pb-12 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-8">
@@ -83,6 +90,8 @@ export function ServicesPricingSection({
           </div>
         </div>
 
+        <PulseEkgDivider tone="dark" label="ПУЛЬС ИНФРАСТРУКТУРЫ" className="mt-6" />
+
         {/* Block A: 3 Flagship Packages (3 columns on desktop, vertical stack on mobile) */}
         <div
           data-testid="flagship-packages-grid"
@@ -106,8 +115,8 @@ export function ServicesPricingSection({
                       [ {pkg.code} ]
                     </span>
                     {pkg.badge && (
-                      <span className="border border-[#38BDF8]/50 bg-[#2563EB]/20 px-2.5 py-1 font-mono-tech text-[11px] font-semibold tracking-[0.04em] text-[#7DD3FC] whitespace-nowrap">
-                        {pkg.badge}
+                      <span className="font-mono-tech text-[11px] font-semibold tracking-[0.06em] text-[#7DD3FC] whitespace-nowrap">
+                        · {pkg.badge}
                       </span>
                     )}
                   </div>
@@ -152,14 +161,18 @@ export function ServicesPricingSection({
                     type="button"
                     data-testid={`cta-package-${pkg.id}`}
                     onClick={() => handleChoosePackage(pkg)}
-                    className={`mt-5 flex min-h-[48px] w-full items-center justify-between px-5 py-3 text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                    className={`group mt-5 flex min-h-[48px] w-full items-center justify-between px-5 py-3 text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                       isFeatured
-                        ? 'btn-pacific-cta'
+                        ? 'btn-pacific-cta btn-pulse-aura'
                         : 'border border-white/25 bg-white text-[#111214] hover:border-[#38BDF8] hover:bg-[#2563EB] hover:text-white'
                     }`}
                   >
-                    <span>{pkg.ctaLabel}</span>
-                    <ArrowRight size={16} aria-hidden="true" />
+                    <KineticLabel>{pkg.ctaLabel}</KineticLabel>
+                    <ArrowRight
+                      size={16}
+                      aria-hidden="true"
+                      className="shrink-0 transition-transform duration-300 group-hover:translate-x-1"
+                    />
                   </button>
                 </div>
               </article>
