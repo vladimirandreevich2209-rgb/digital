@@ -159,7 +159,7 @@ export function ManifestoCasesSection({
     <section
       id="cases"
       ref={sectionRef}
-      className="pulse-stone-surface relative border-t border-black/10 py-24 text-[#111214] sm:py-32"
+      className="pulse-stone-surface relative -mt-6 scroll-mt-20 rounded-t-[28px] border-t border-white/60 pt-20 pb-24 text-[#111214] shadow-[0_-24px_60px_rgba(0,0,0,0.42)] sm:-mt-8 sm:rounded-t-[40px] sm:pt-28 sm:pb-32"
     >
       <div className="mx-auto max-w-[1320px] px-4 sm:px-8">
         {/* Part 1: Scroll-Scrubbed Editorial Manifesto with Inline Typographic Glyphs */}
@@ -220,24 +220,31 @@ export function ManifestoCasesSection({
         <div
           ref={statsRef}
           data-testid="quantitative-ledger"
-          className="grid grid-cols-2 gap-8 border-b border-black/12 py-12 lg:grid-cols-4 lg:gap-10"
+          className="grid grid-cols-1 gap-4 border-b border-black/10 py-12 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5"
         >
           {MANIFESTO_STATS.map((stat, idx) => (
-            <div key={stat.id} className="space-y-2">
+            <div
+              key={stat.id}
+              className="stone-sculpted-card flex flex-col justify-between rounded-2xl p-6 transition-transform duration-300 hover:-translate-y-0.5"
+            >
               <div className="flex items-center justify-between font-mono-tech text-[11px] text-[#555861]">
-                <span>[ 0{idx + 1} ]</span>
+                <span>0{idx + 1}</span>
                 <span
                   aria-hidden="true"
-                  className={`h-0.5 w-8 bg-[#0F766E] ${
-                    idx % 2 === 0 ? 'opacity-80' : 'opacity-25'
+                  className={`h-1 w-10 rounded-full ${
+                    idx % 2 === 0
+                      ? 'bg-gradient-to-r from-[#2563EB] to-[#14B8A6]'
+                      : 'bg-[#14B8A6]/45'
                   }`}
                 />
               </div>
-              <div className="font-display text-4xl font-extrabold tracking-tight text-[#111214] sm:text-5xl">
+              <div className="mt-5 font-display text-4xl font-extrabold tracking-tight text-[#111214] sm:text-5xl">
                 <AnimatedStatValue stat={stat} active={countersTriggered} />
               </div>
-              <div className="text-sm font-semibold text-[#111214]">{stat.label}</div>
-              <p className="text-xs leading-relaxed text-[#555861]">{stat.sublabel}</p>
+              <div className="mt-2">
+                <div className="text-sm font-bold text-[#111214]">{stat.label}</div>
+                <p className="mt-1 text-xs leading-relaxed text-[#555861]">{stat.sublabel}</p>
+              </div>
             </div>
           ))}
         </div>
@@ -266,7 +273,7 @@ export function ManifestoCasesSection({
 
           <div
             data-testid="capability-index-list"
-            className="divide-y divide-black/12 border-y border-black/12 lg:col-span-8"
+            className="space-y-2 lg:col-span-8"
           >
             {CAPABILITY_INDEX.map((item) => {
               const isSelected = activeCapIndex === item.code;
@@ -283,12 +290,16 @@ export function ManifestoCasesSection({
                     emitOverviewCapabilityHover(item.code);
                   }}
                   onClick={() => handleCapabilityNavigate(item.target)}
-                  className="group flex min-h-[54px] w-full flex-col gap-1.5 py-3.5 text-left transition-colors sm:flex-row sm:items-center sm:justify-between sm:gap-6 cursor-pointer"
+                  className={`group flex min-h-[58px] w-full flex-col gap-1.5 rounded-xl border px-4 py-3.5 text-left transition-all duration-200 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:px-5 cursor-pointer ${
+                    isSelected
+                      ? 'border-[#111214] bg-[#0B0F17] text-white shadow-[0_16px_36px_-22px_rgba(11,15,23,0.72)]'
+                      : 'border-black/[0.08] bg-white/55 text-[#111214] hover:border-black/20 hover:bg-white/90'
+                  }`}
                 >
                   <div className="flex items-baseline gap-4">
                     <span
                       className={`font-mono-tech text-xs tabular-nums transition-colors ${
-                        isSelected ? 'font-bold text-[#0F766E]' : 'text-[#555861]'
+                        isSelected ? 'font-bold text-[#38BDF8]' : 'text-[#555861]'
                       }`}
                     >
                       {item.code}
@@ -296,8 +307,8 @@ export function ManifestoCasesSection({
                     <span
                       className={`font-display text-base font-bold tracking-tight transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] sm:text-lg ${
                         isSelected
-                          ? 'translate-x-1 text-[#111214]'
-                          : 'text-[#111214]/80 group-hover:translate-x-1 group-hover:text-[#111214]'
+                          ? 'translate-x-1 text-white'
+                          : 'text-[#111214] group-hover:translate-x-1'
                       }`}
                     >
                       {item.title}
@@ -305,7 +316,11 @@ export function ManifestoCasesSection({
                   </div>
 
                   <div className="flex items-center justify-between gap-3 pl-10 sm:justify-end sm:pl-0">
-                    <span className="font-mono-tech text-xs text-[#555861] whitespace-nowrap">
+                    <span
+                      className={`font-mono-tech text-xs whitespace-nowrap transition-colors ${
+                        isSelected ? 'text-zinc-300' : 'text-[#555861]'
+                      }`}
+                    >
                       {item.outcome}
                     </span>
                     <ArrowUpRight
@@ -313,7 +328,7 @@ export function ManifestoCasesSection({
                       aria-hidden="true"
                       className={`shrink-0 transition-transform duration-300 ${
                         isSelected
-                          ? 'translate-x-0.5 -translate-y-0.5 text-[#0F766E]'
+                          ? 'translate-x-0.5 -translate-y-0.5 text-[#38BDF8]'
                           : 'text-[#555861] group-hover:text-[#111214]'
                       }`}
                     />
@@ -394,7 +409,7 @@ export function ManifestoCasesSection({
                   }`}
                 >
                   <div
-                    className={`case-card-frame ${layout.aspectClass} w-full overflow-hidden rounded-lg bg-[#14161B]`}
+                    className={`case-card-frame ${layout.aspectClass} w-full overflow-hidden rounded-2xl border border-black/10 bg-[#14161B] shadow-[0_18px_42px_-24px_rgba(17,18,20,0.35)]`}
                   >
                     {!failedImgs[item.id] ? (
                       <div className="js-case-media h-full w-full will-change-transform">
@@ -419,13 +434,13 @@ export function ManifestoCasesSection({
                     )}
                   </div>
 
-                  {/* Emotion-inspired Clean Slash Metadata + 2-Column Technical Dossier */}
+                  {/* Clean Slash Metadata + Sculpted 2-Column Technical Dossier */}
                   <div className="mt-4 flex flex-wrap items-center justify-between gap-2 font-mono-tech text-[11px] uppercase tracking-[0.08em] text-[#555861]">
                     <span>{slashMeta}</span>
                     <span className="tabular-nums">{item.code}</span>
                   </div>
 
-                  <div className="mt-2.5 grid grid-cols-1 gap-3 border-t border-black/15 pt-3.5 sm:grid-cols-12 sm:items-baseline">
+                  <div className="mt-2.5 grid grid-cols-1 gap-3 border-t border-black/12 pt-3.5 sm:grid-cols-12 sm:items-baseline">
                     <div className="sm:col-span-7">
                       <h4 className="font-display text-xl font-extrabold leading-tight tracking-tight text-[#111214] transition-colors group-hover:text-[#0F766E] sm:text-2xl">
                         {item.title}

@@ -167,58 +167,68 @@ body {
   }
 }
 
-/* Unified Layered Architectural Surfaces (Zero flat single-color sections, 0 external CDN assets) */
+/* Unified Concept 1 Architectural Surfaces (Smooth Pacific Obsidian & Warm Stone — Zero Grids) */
 .pulse-hero-surface {
-  background-color: #07090D;
+  background-color: #07090E;
   background-image:
-    radial-gradient(52% 48% at 28% 48%, rgba(212, 188, 148, 0.085) 0%, transparent 72%),
-    radial-gradient(54% 50% at 72% 48%, rgba(56, 189, 248, 0.11) 0%, transparent 72%),
-    radial-gradient(72% 64% at 50% 46%, rgba(20, 184, 166, 0.06) 0%, rgba(13, 18, 30, 0.34) 48%, rgba(5, 6, 9, 0.94) 100%),
-    linear-gradient(to right, rgba(255, 255, 255, 0.024) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.024) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 100% 100%, 72px 72px, 72px 72px;
+    radial-gradient(54% 48% at 24% 46%, rgba(226, 212, 186, 0.08) 0%, transparent 72%),
+    radial-gradient(58% 52% at 76% 42%, rgba(56, 189, 248, 0.12) 0%, transparent 74%),
+    radial-gradient(76% 58% at 50% 92%, rgba(20, 184, 166, 0.065) 0%, rgba(10, 14, 24, 0.45) 52%, #050609 100%);
 }
 
 .pulse-dark-surface,
 .grid-obsidian {
-  background-color: #0B0D12;
+  background-color: #090B10;
   background-image:
-    radial-gradient(64% 56% at 88% 14%, rgba(37, 99, 235, 0.115) 0%, transparent 70%),
-    radial-gradient(54% 48% at 12% 86%, rgba(20, 184, 166, 0.08) 0%, transparent 72%),
-    linear-gradient(180deg, rgba(16, 20, 30, 0.56) 0%, rgba(10, 12, 17, 0.9) 55%, rgba(7, 9, 13, 0.98) 100%),
-    linear-gradient(to right, rgba(255, 255, 255, 0.024) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.024) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 100% 100%, 64px 64px, 64px 64px;
+    radial-gradient(62% 52% at 88% 12%, rgba(37, 99, 235, 0.11) 0%, transparent 72%),
+    radial-gradient(50% 46% at 12% 88%, rgba(20, 184, 166, 0.075) 0%, transparent 74%),
+    linear-gradient(180deg, #0D1018 0%, #090B10 56%, #06080C 100%);
+}
+
+.pulse-sites-surface {
+  background-color: #070A10;
+  background-image:
+    radial-gradient(58% 48% at 84% 14%, rgba(56, 189, 248, 0.14) 0%, transparent 70%),
+    radial-gradient(52% 44% at 14% 22%, rgba(148, 163, 184, 0.085) 0%, transparent 68%),
+    linear-gradient(180deg, #0B101A 0%, #070A10 58%, #05070B 100%);
+}
+
+.pulse-marketing-surface {
+  background-color: #060B0C;
+  background-image:
+    radial-gradient(60% 50% at 82% 18%, rgba(20, 184, 166, 0.14) 0%, transparent 72%),
+    radial-gradient(50% 46% at 16% 84%, rgba(16, 185, 129, 0.095) 0%, transparent 72%),
+    linear-gradient(180deg, #091214 0%, #060B0C 58%, #050809 100%);
 }
 
 .pulse-stone-surface,
 .grid-stone {
-  background-color: #F2EFE7;
+  background-color: #F4F1EA;
   background-image:
-    radial-gradient(75% 45% at 20% 0%, rgba(255, 255, 255, 0.72) 0%, transparent 70%),
-    radial-gradient(58% 50% at 86% 88%, rgba(56, 189, 248, 0.075) 0%, transparent 70%),
-    linear-gradient(180deg, #F6F4ED 0%, #EFECE3 54%, #E8E4D8 100%),
-    linear-gradient(to right, rgba(17, 18, 20, 0.036) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(17, 18, 20, 0.036) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 100% 100%, 64px 64px, 64px 64px;
+    radial-gradient(74% 46% at 18% 0%, rgba(255, 255, 255, 0.78) 0%, transparent 72%),
+    radial-gradient(54% 48% at 88% 92%, rgba(56, 189, 248, 0.055) 0%, transparent 72%),
+    linear-gradient(180deg, #F7F4ED 0%, #F1EDE4 56%, #EAE5D9 100%);
 }
 
 .pulse-footer-surface {
-  background-color: #06070A;
+  background-color: #050609;
   background-image:
-    radial-gradient(78% 60% at 50% 92%, rgba(56, 189, 248, 0.115) 0%, rgba(20, 184, 166, 0.05) 45%, transparent 75%),
-    radial-gradient(46% 42% at 14% 18%, rgba(37, 99, 235, 0.085) 0%, transparent 70%),
-    linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 64px 64px, 64px 64px;
+    radial-gradient(76% 54% at 50% 82%, rgba(56, 189, 248, 0.1) 0%, rgba(20, 184, 166, 0.045) 46%, transparent 76%),
+    radial-gradient(44% 40% at 14% 16%, rgba(37, 99, 235, 0.075) 0%, transparent 70%);
 }
 
 /* Spotlight Glass Card (no backdrop-filter on WebGL canvas sections, pure specular spotlight) */
 .spotlight-glass {
   position: relative;
-  background: rgba(20, 22, 27, 0.86);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  transition: border-color 0.25s var(--ease-expo), transform 0.25s var(--ease-expo);
+  background: rgba(16, 20, 28, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 22px 48px -28px rgba(0, 0, 0, 0.72);
+  transition:
+    border-color 0.25s var(--ease-expo),
+    transform 0.25s var(--ease-expo),
+    box-shadow 0.25s var(--ease-expo);
 }
 
 .spotlight-glass::before {
@@ -242,6 +252,33 @@ body {
 
 .spotlight-glass:hover {
   border-color: rgba(var(--pulse-rgb), 0.36);
+}
+
+/* Concept 1 Architectural Card Surfaces */
+.obsidian-card {
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  background: linear-gradient(180deg, rgba(20, 24, 34, 0.92) 0%, rgba(12, 15, 22, 0.96) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 20px 50px -28px rgba(0, 0, 0, 0.75);
+}
+
+.obsidian-card-featured {
+  border: 1px solid rgba(56, 189, 248, 0.52);
+  background:
+    radial-gradient(120% 70% at 50% 0%, rgba(56, 189, 248, 0.14) 0%, transparent 65%),
+    linear-gradient(180deg, #131B2B 0%, #0C1018 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(186, 230, 253, 0.28),
+    0 28px 70px -24px rgba(14, 165, 233, 0.36);
+}
+
+.stone-sculpted-card {
+  border: 1px solid rgba(17, 18, 20, 0.1);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(250, 248, 243, 0.92) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 20px 46px -28px rgba(17, 18, 20, 0.14);
 }
 
 /* Living Pacific Gradient Text */
@@ -378,45 +415,6 @@ body {
 
 .pulse-status-ring {
   animation: pulseStatusRing 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
-}
-
-.footer-wordmark-glow {
-  opacity: 0;
-  transition: opacity 0.28s var(--ease-expo);
-  -webkit-mask-image: radial-gradient(
-    360px circle at var(--mx, -400px) var(--my, -400px),
-    rgba(255, 255, 255, 1) 0%,
-    rgba(255, 255, 255, 0.5) 45%,
-    transparent 76%
-  );
-  mask-image: radial-gradient(
-    360px circle at var(--mx, -400px) var(--my, -400px),
-    rgba(255, 255, 255, 1) 0%,
-    rgba(255, 255, 255, 0.5) 45%,
-    transparent 76%
-  );
-}
-
-.footer-wordmark-stage[data-spotlight='true'] .footer-wordmark-glow {
-  opacity: 1;
-}
-
-@media (hover: none), (pointer: coarse) {
-  .footer-wordmark-glow {
-    opacity: 0.72;
-    -webkit-mask-image: linear-gradient(
-      to top,
-      rgba(255, 255, 255, 0.9) 0%,
-      rgba(255, 255, 255, 0.25) 65%,
-      transparent 100%
-    );
-    mask-image: linear-gradient(
-      to top,
-      rgba(255, 255, 255, 0.9) 0%,
-      rgba(255, 255, 255, 0.25) 65%,
-      transparent 100%
-    );
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

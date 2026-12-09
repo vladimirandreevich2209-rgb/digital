@@ -82,11 +82,38 @@ export interface FaqEntry {
   answer: string;
 }
 
-export const PDF_PRESENTATION_URL =
-  './assets/aistudio/____________digital-____________________________f1898fd5.pdf';
+export const PDF_PRESENTATION_URL = './presentation.pdf';
 
 export const PDF_PRESENTATION_FILENAME =
   'Презентация_ПУЛЬС_ООО_iPulse_Приморский_край.pdf';
+
+export const DIAGNOSTIC_EXPERT = {
+  name: 'Владимир Андреевич',
+  role: 'Основатель и ведущий архитектор ПУЛЬС',
+  regionLine: 'Находка · Владивосток (UTC+10)',
+  note: 'Лично проверяю ваш сайт на 152-ФЗ, сравниваю с 2–3 конкурентами в городе и готовлю карту внедрения без менеджеров.',
+};
+
+export const GROWTH_MAP_ARTIFACTS: { code: string; title: string; detail: string }[] = [
+  {
+    code: '01 · САЙТ И 152-ФЗ',
+    title: 'Чек-ап скорости и рисков РКН',
+    detail:
+      'Проверяем шрифты, формы, cookie, загрузку на 4G и даём вердикт: точечная доработка или сборка с нуля.',
+  },
+  {
+    code: '02 · КОНКУРЕНТЫ',
+    title: 'Сравнение с 2–3 лидерами ниши',
+    detail:
+      'Показываем, за счёт чего они забирают выдачу в Яндекс Картах, 2ГИС, Директе и нейропоиске.',
+  },
+  {
+    code: '03 · ПЛАН И СМЕТА',
+    title: 'Два сценария окупаемости',
+    detail:
+      'Смета на доработку, новый сайт или трафик. Глубокий аудит (от 25 000 ₽) засчитывается в бюджет старта.',
+  },
+];
 
 export const SHOWREEL_SLIDES: ShowreelSlide[] = [
   {

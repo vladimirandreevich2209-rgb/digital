@@ -75,6 +75,18 @@ export function evaluateSitePulseState(
 }
 
 /**
+ * Evaluates a single normalized P-Q-R-S-T cardiac impulse value for wrapped delta d in [-0.5, 0.5].
+ */
+export function evaluateEkgSignal(d: number): number {
+  const pWave = 0.18 * Math.exp(-Math.pow((d + 0.075) / 0.022, 2));
+  const qDip = -0.22 * Math.exp(-Math.pow((d + 0.022) / 0.011, 2));
+  const rPeak = 1.0 * Math.exp(-Math.pow(d / 0.013, 2));
+  const sDip = -0.34 * Math.exp(-Math.pow((d - 0.024) / 0.012, 2));
+  const tWave = 0.26 * Math.exp(-Math.pow((d - 0.085) / 0.032, 2));
+  return pWave + qDip + rPeak + sDip + tWave;
+}
+
+/**
  * Generates an organic P-Q-R-S-T pulse waveform string (`x,y ...`) whose traveling QRS spike
  * glides smoothly across the horizontal ribbon with normalized phase [0, 1).
  */
@@ -87,7 +99,7 @@ export function buildEkgWaveformPoints(
   const count = Math.max(16, sampleCount);
   const baseline = height * 0.56;
   const amp = height * 0.38;
-  const center = (((phaseNorm % 1) + 1) % 1);
+  const center = ((phaseNorm % 1) + 1) % 1;
   const points: string[] = [];
 
   for (let i = 0; i <= count; i++) {
@@ -99,14 +111,7 @@ export function buildEkgWaveformPoints(
     if (d > 0.5) d -= 1;
     if (d < -0.5) d += 1;
 
-    // Classic dual-lobe cardiac impulse + gentle harmonic tail
-    const pWave = 0.18 * Math.exp(-Math.pow((d + 0.075) / 0.022, 2));
-    const qDip = -0.22 * Math.exp(-Math.pow((d + 0.022) / 0.011, 2));
-    const rPeak = 1.0 * Math.exp(-Math.pow(d / 0.013, 2));
-    const sDip = -0.34 * Math.exp(-Math.pow((d - 0.024) / 0.012, 2));
-    const tWave = 0.26 * Math.exp(-Math.pow((d - 0.085) / 0.032, 2));
-
-    const signal = pWave + qDip + rPeak + sDip + tWave;
+    const signal = evaluateEkgSignal(d);
     const y = Number((baseline - signal * amp).toFixed(1));
     points.push(`${x},${y}`);
   }

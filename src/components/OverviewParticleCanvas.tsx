@@ -142,7 +142,9 @@ export function OverviewParticleCanvas() {
         const readingCenterY =
           variantRaw === 'hero-handoff'
             ? hostRect.top + hostRect.height * 0.62
-            : hostRect.top + Math.min(Math.max(280, hostRect.height), height) * 0.44;
+            : variantRaw === 'footer'
+              ? hostRect.top + Math.min(hostRect.height * 0.16, 110)
+              : hostRect.top + Math.min(Math.max(280, hostRect.height), height) * 0.44;
 
         anchors.push({
           variant: variantRaw,
@@ -195,7 +197,9 @@ export function OverviewParticleCanvas() {
     };
 
     const drawFrame = () => {
-      ctx.clearRect(0, 0, width, height);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       const { anchors, bandZones } = measureDom();
       if (anchors.length === 0) return;
@@ -338,8 +342,8 @@ export function OverviewParticleCanvas() {
             ctx.strokeStyle = `rgba(203, 213, 225, ${(0.48 * finalAlpha).toFixed(3)})`;
           } else {
             const lum = Math.round(45 + seed.shade * 68);
-            ctx.fillStyle = `rgba(${lum}, ${lum + 12}, ${lum + 26}, ${(0.22 * finalAlpha).toFixed(3)})`;
-            ctx.strokeStyle = `rgba(15, 23, 42, ${(0.4 * finalAlpha).toFixed(3)})`;
+            ctx.fillStyle = `rgba(${lum}, ${lum + 12}, ${lum + 26}, ${(0.12 * finalAlpha).toFixed(3)})`;
+            ctx.strokeStyle = `rgba(15, 23, 42, ${(0.25 * finalAlpha).toFixed(3)})`;
           }
 
           ctx.fill();
@@ -361,8 +365,8 @@ export function OverviewParticleCanvas() {
                 ? `rgba(56, 189, 248, ${(0.84 * finalAlpha).toFixed(3)})`
                 : `rgba(52, 211, 153, ${(0.88 * finalAlpha).toFixed(3)})`
               : seed.isCyan
-                ? `rgba(2, 132, 199, ${(0.72 * finalAlpha).toFixed(3)})`
-                : `rgba(13, 148, 136, ${(0.76 * finalAlpha).toFixed(3)})`;
+                ? `rgba(2, 132, 199, ${(0.5 * finalAlpha).toFixed(3)})`
+                : `rgba(13, 148, 136, ${(0.54 * finalAlpha).toFixed(3)})`;
 
           if (seed.shade > 0.68) {
             ctx.beginPath();
@@ -370,7 +374,7 @@ export function OverviewParticleCanvas() {
             ctx.fillStyle =
               tone === 'dark'
                 ? `rgba(16, 185, 129, ${(0.18 * finalAlpha).toFixed(3)})`
-                : `rgba(13, 148, 136, ${(0.12 * finalAlpha).toFixed(3)})`;
+                : `rgba(13, 148, 136, ${(0.08 * finalAlpha).toFixed(3)})`;
             ctx.fill();
           }
 

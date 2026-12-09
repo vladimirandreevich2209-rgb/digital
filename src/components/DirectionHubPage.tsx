@@ -35,6 +35,7 @@ interface ChannelPerformanceSpec {
   conversionRate: string;
   qualifiedCalls: string;
   paybackCycle: string;
+  sparkPoints: number[];
 }
 
 const CHANNEL_MATRIX_DATA: Record<TrafficChannelKey, ChannelPerformanceSpec> = {
@@ -45,6 +46,7 @@ const CHANNEL_MATRIX_DATA: Record<TrafficChannelKey, ChannelPerformanceSpec> = {
     conversionRate: '6.8%',
     qualifiedCalls: '78%',
     paybackCycle: '5 недель',
+    sparkPoints: [24, 38, 34, 52, 64, 58, 79, 86, 94],
   },
   gis: {
     label: '2ГИС и Карты',
@@ -53,6 +55,7 @@ const CHANNEL_MATRIX_DATA: Record<TrafficChannelKey, ChannelPerformanceSpec> = {
     conversionRate: '11.4%',
     qualifiedCalls: '84%',
     paybackCycle: '3 недели',
+    sparkPoints: [30, 44, 56, 61, 74, 82, 88, 92, 98],
   },
   farpost: {
     label: 'FarPost и Авито',
@@ -61,6 +64,7 @@ const CHANNEL_MATRIX_DATA: Record<TrafficChannelKey, ChannelPerformanceSpec> = {
     conversionRate: '8.2%',
     qualifiedCalls: '73%',
     paybackCycle: '4 недели',
+    sparkPoints: [20, 31, 47, 42, 66, 70, 76, 84, 90],
   },
 };
 
@@ -92,11 +96,16 @@ export function DirectionHubPage({
   const activeChannel = CHANNEL_MATRIX_DATA[channel];
   const nextTransition = getNextDirectionTransition(direction);
 
+  const directionSurfaceClass =
+    direction === 'sites' ? 'pulse-sites-surface' : 'pulse-marketing-surface';
+  const directionEyebrowTone =
+    direction === 'sites' ? 'text-sky-300/90' : 'text-emerald-300/90';
+
   return (
     <div>
       <DirectionParticleCanvas direction={direction} />
-      {/* Section 1: Atmospheric Obsidian Direction Hero + Pitcher Particle Stream */}
-      <section className="pulse-dark-surface relative overflow-hidden pt-24 pb-16 text-white sm:pt-32 sm:pb-24">
+      {/* Section 1: Concept 1 Obsidian Direction Hero */}
+      <section className={`${directionSurfaceClass} relative overflow-hidden pt-24 pb-16 text-white sm:pt-32 sm:pb-24`}>
         <DirectionBackdropArt direction={direction} variant="hero" />
         <div className="relative z-[2] mx-auto max-w-[1320px] px-4 sm:px-8">
           {/* Top Breadcrumb + Opposite Direction Switch */}
@@ -123,7 +132,7 @@ export function DirectionHubPage({
           {/* Pitcher Split Headline + Sub-tracks */}
           <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-end">
             <div className="lg:col-span-8">
-              <p className="font-mono-tech text-xs uppercase tracking-[0.14em] text-zinc-400">
+              <p className={`font-mono-tech text-xs uppercase tracking-[0.14em] ${directionEyebrowTone}`}>
                 {data.eyebrow}
               </p>
               <h1 className="heading-editorial mt-4 text-[2.45rem] font-extrabold leading-[1.02] tracking-tight text-white sm:text-[3.75rem] lg:text-[4.5rem]">
@@ -196,7 +205,7 @@ export function DirectionHubPage({
       {/* Section 2: Formats + Interactive Engineering + Cases + FAQ on Warm Stone */}
       <section
         id="direction-packages"
-        className="pulse-stone-surface border-t border-black/10 text-[#111214]"
+        className="pulse-stone-surface scroll-mt-20 border-t border-black/10 text-[#111214]"
       >
         {/* Band 1: Formats & Budgets */}
         <div className="relative overflow-hidden pt-24 pb-20 sm:pt-28 sm:pb-24">
@@ -214,16 +223,32 @@ export function DirectionHubPage({
               </p>
             </div>
 
-            {/* 3 Strict Architectural Columns with 1px Vertical Dividers — Zero Badge Pills */}
-            <div className="mt-12 grid grid-cols-1 divide-y divide-black/15 border-y border-black/15 lg:grid-cols-3 lg:divide-x lg:divide-y-0 lg:divide-black/15">
-            {data.packages.map((pkg) => (
+            {/* Direction-Differentiated Package Architecture: Architectural Blueprint (Sites) vs Sculpted Growth Studio (Marketing) */}
+            <div
+              className={
+                direction === 'sites'
+                  ? 'mt-12 grid grid-cols-1 gap-6 lg:grid-cols-3'
+                  : 'mt-12 grid grid-cols-1 gap-6 lg:grid-cols-3'
+              }
+            >
+            {data.packages.map((pkg, idx) => (
               <article
                 key={pkg.code}
-                className="flex flex-col justify-between py-8 lg:px-8 lg:first:pl-0 lg:last:pr-0"
+                className={
+                  direction === 'sites'
+                    ? `relative flex flex-col justify-between border border-black/15 bg-[#FCFBF7]/85 p-7 transition-colors hover:border-[#0284C7] ${
+                        idx === 1 ? 'border-t-2 border-t-[#0284C7] shadow-[0_18px_40px_-28px_rgba(2,132,199,0.28)]' : ''
+                      }`
+                    : `stone-sculpted-card relative flex flex-col justify-between rounded-2xl p-7 transition-transform duration-300 hover:-translate-y-0.5 ${
+                        idx === 1 ? 'ring-1 ring-[#0F766E]/35' : ''
+                      }`
+                }
               >
                 <div>
                   <div className="flex items-baseline justify-between gap-2 font-mono-tech text-[11px] uppercase tracking-[0.1em] text-[#555861]">
-                    <span>{pkg.code}</span>
+                    <span className={direction === 'sites' ? 'text-[#0369A1] font-bold' : 'text-[#0F766E] font-bold'}>
+                      {pkg.code}
+                    </span>
                     <span>{pkg.badge}</span>
                   </div>
 
@@ -243,7 +268,9 @@ export function DirectionHubPage({
                       >
                         <Check
                           size={14}
-                          className="mt-0.5 shrink-0 text-[#111214]"
+                          className={`mt-0.5 shrink-0 ${
+                            direction === 'sites' ? 'text-[#0284C7]' : 'text-[#0F766E]'
+                          }`}
                           aria-hidden="true"
                         />
                         <span>{item}</span>
@@ -264,7 +291,11 @@ export function DirectionHubPage({
                   <button
                     type="button"
                     onClick={() => onApplyDirectionPreset(direction)}
-                    className="inline-flex min-h-[44px] items-center gap-2 border border-[#111214] bg-[#111214] px-5 py-2.5 text-xs font-semibold text-[#F5F4F0] transition-colors hover:border-[#2563EB] hover:bg-[#2563EB]"
+                    className={`inline-flex min-h-[44px] items-center gap-2 px-5 py-2.5 text-xs font-semibold transition-colors cursor-pointer ${
+                      direction === 'sites'
+                        ? 'border border-[#111214] bg-[#111214] text-[#F5F4F0] hover:border-[#0284C7] hover:bg-[#0284C7]'
+                        : 'rounded-xl bg-[#0F766E] text-white hover:bg-[#111214]'
+                    }`}
                   >
                     <span>Выбрать</span>
                     <ArrowUpRight size={14} aria-hidden="true" />
@@ -277,7 +308,7 @@ export function DirectionHubPage({
         </div>
 
         {/* Band 2: Direction-specific Interactive Contour (Zero nested cards-within-cards) */}
-        <div id="direction-standards" className="relative overflow-hidden border-t border-black/12 py-20 sm:py-24">
+        <div id="direction-standards" className="relative scroll-mt-20 overflow-hidden border-t border-black/12 py-20 sm:py-24">
           <DirectionBackdropArt direction={direction} variant="standards" />
           <div className="relative z-[2] mx-auto max-w-[1320px] px-4 sm:px-8">
             {direction === 'sites' ? (
@@ -340,21 +371,32 @@ export function DirectionHubPage({
                   </ul>
                 </div>
 
-                <div className="pulse-dark-surface flex flex-col justify-between border border-black/10 p-7 text-white sm:p-8 lg:col-span-6">
-                  <div className="font-mono-tech text-xs uppercase tracking-[0.1em] text-zinc-400">
-                    {activeStd.flowTitle}
+                <div className="pulse-sites-surface relative flex flex-col justify-between border border-sky-400/25 p-7 text-white shadow-[inset_0_1px_0_rgba(125,211,252,0.16)] sm:p-8 lg:col-span-6">
+                  <div className="flex items-center justify-between gap-2 font-mono-tech text-xs uppercase tracking-[0.1em] text-sky-300/90">
+                    <span>{activeStd.flowTitle}</span>
+                    <span className="text-[10px] text-zinc-400">PIPELINE 152-ФЗ</span>
                   </div>
-                  <div className="my-6 divide-y divide-white/12 border-y border-white/12">
-                    {activeStd.flowNodes.map((node) => (
-                      <div key={node.title} className="py-4">
+                  {/* Connected Visual Pipeline Spine */}
+                  <div className="relative my-6 space-y-5 pl-7 before:absolute before:top-3 before:bottom-3 before:left-[9px] before:w-[1px] before:bg-gradient-to-b before:from-sky-400 before:via-sky-400/45 before:to-teal-400/35">
+                    {activeStd.flowNodes.map((node, nodeIdx) => (
+                      <div
+                        key={node.title}
+                        className="relative border border-white/10 bg-white/[0.025] px-4 py-3.5"
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="absolute top-4 -left-[25px] flex h-3.5 w-3.5 items-center justify-center border border-sky-400 bg-[#070A10] font-mono-tech text-[8px] font-bold text-sky-300"
+                        >
+                          {nodeIdx + 1}
+                        </span>
                         <div className="font-mono-tech text-xs font-bold text-white">
                           {node.title}
                         </div>
-                        <div className="mt-1.5 text-sm text-zinc-400">{node.detail}</div>
+                        <div className="mt-1 text-sm text-zinc-300">{node.detail}</div>
                       </div>
                     ))}
                   </div>
-                  <div className="font-mono-tech text-[11px] text-zinc-500">
+                  <div className="border-t border-white/10 pt-3 font-mono-tech text-[11px] text-sky-200/75">
                     100% локальные шрифты .woff2 · Без обращения к зарубежным серверам
                   </div>
                 </div>
@@ -372,8 +414,8 @@ export function DirectionHubPage({
               </div>
 
               <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12">
-                {/* Interactive Channel Performance Matrix (Oversized Tabular Metrics + 1px Dividers) */}
-                <div className="pulse-dark-surface flex flex-col justify-between border border-black/10 p-7 text-white sm:p-9 lg:col-span-7">
+                {/* Interactive Channel Performance Matrix (Dynamic Growth Surface) */}
+                <div className="pulse-marketing-surface flex flex-col justify-between rounded-2xl border border-emerald-400/20 p-7 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] sm:p-9 lg:col-span-7">
                   <div>
                     <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/12 pb-5">
                       <span className="font-mono-tech text-xs uppercase tracking-[0.1em] text-zinc-400">
@@ -393,9 +435,9 @@ export function DirectionHubPage({
                               role="tab"
                               aria-selected={selected}
                               onClick={() => setChannel(key)}
-                              className={`min-h-[36px] border px-3 py-1 font-mono-tech text-[11px] whitespace-nowrap transition-colors ${
+                              className={`min-h-[36px] rounded-full border px-3.5 py-1 font-mono-tech text-[11px] whitespace-nowrap transition-colors cursor-pointer ${
                                 selected
-                                  ? 'border-white bg-white font-semibold text-[#111214]'
+                                  ? 'border-emerald-300 bg-emerald-400 font-semibold text-[#060B0C]'
                                   : 'border-white/15 bg-transparent text-zinc-400 hover:border-white/40 hover:text-white'
                               }`}
                             >
@@ -406,18 +448,62 @@ export function DirectionHubPage({
                       </div>
                     </div>
 
-                    <div className="mt-8 flex flex-wrap items-baseline justify-between gap-4">
+                    <div className="mt-8 flex flex-wrap items-center justify-between gap-6">
                       <div>
-                        <div className="font-mono-tech text-[11px] uppercase tracking-[0.1em] text-zinc-500">
+                        <div className="font-mono-tech text-[11px] uppercase tracking-[0.1em] text-zinc-400">
                           Средняя цена целевого обращения (CPL)
                         </div>
                         <div className="mt-2 font-display text-5xl font-extrabold tracking-tight text-white tabular-nums sm:text-6xl">
                           {activeChannel.cpl}
                         </div>
+                        <p className="mt-2 max-w-xs text-sm leading-relaxed text-zinc-300">
+                          {activeChannel.headline}
+                        </p>
                       </div>
-                      <p className="max-w-xs text-sm leading-relaxed text-zinc-300">
-                        {activeChannel.headline}
-                      </p>
+
+                      {/* Dynamic Channel Growth Sparkline */}
+                      <div className="w-full max-w-[200px] rounded-xl border border-emerald-400/20 bg-white/[0.03] p-3">
+                        <div className="flex items-center justify-between font-mono-tech text-[10px] text-emerald-300">
+                          <span>Траектория лидов</span>
+                          <span>9 нед.</span>
+                        </div>
+                        <svg
+                          viewBox="0 0 160 44"
+                          className="mt-2 h-11 w-full overflow-visible"
+                          aria-hidden="true"
+                        >
+                          <defs>
+                            <linearGradient id="mktSparkFill" x1="0" y1="0" x2="0" y2="1">
+                              <stop offset="0%" stopColor="#10B981" stopOpacity="0.35" />
+                              <stop offset="100%" stopColor="#10B981" stopOpacity="0" />
+                            </linearGradient>
+                          </defs>
+                          {(() => {
+                            const pts = activeChannel.sparkPoints;
+                            const stepX = 160 / (pts.length - 1);
+                            const poly = pts
+                              .map((v, i) => `${(i * stepX).toFixed(1)},${(42 - (v / 100) * 36).toFixed(1)}`)
+                              .join(' ');
+                            const area = `0,42 ${poly} 160,42`;
+                            const lastX = 160;
+                            const lastY = 42 - (pts[pts.length - 1] / 100) * 36;
+                            return (
+                              <>
+                                <polygon points={area} fill="url(#mktSparkFill)" />
+                                <polyline
+                                  fill="none"
+                                  stroke="#34D399"
+                                  strokeWidth="2.2"
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  points={poly}
+                                />
+                                <circle cx={lastX} cy={lastY} r="3.2" fill="#A7F3D0" />
+                              </>
+                            );
+                          })()}
+                        </svg>
+                      </div>
                     </div>
                   </div>
 
@@ -443,11 +529,11 @@ export function DirectionHubPage({
                   </div>
                 </div>
 
-                {/* Monochrome Audio Oscilloscope for +7 (423) Call Recording */}
-                <div className="pulse-dark-surface flex flex-col justify-between border border-black/10 p-7 text-white sm:p-9 lg:col-span-5">
+                {/* Dynamic Audio Oscilloscope for +7 (423) Call Recording */}
+                <div className="pulse-marketing-surface flex flex-col justify-between rounded-2xl border border-emerald-400/20 p-7 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] sm:p-9 lg:col-span-5">
                   <div>
                     <div className="flex items-center justify-between border-b border-white/12 pb-5">
-                      <span className="font-mono-tech text-xs uppercase tracking-[0.1em] text-zinc-400">
+                      <span className="font-mono-tech text-xs uppercase tracking-[0.1em] text-emerald-300/85">
                         Коллтрекинг +7 (423)
                       </span>
                       <span className="font-mono-tech text-[11px] text-zinc-500">
@@ -469,19 +555,19 @@ export function DirectionHubPage({
                         type="button"
                         onClick={() => setCallAudioPlaying((prev) => !prev)}
                         aria-label={callAudioPlaying ? 'Пауза аудиоразбора' : 'Запуск аудиоразбора'}
-                        className="inline-flex h-11 w-11 shrink-0 items-center justify-center border border-white/30 bg-transparent text-white transition-colors hover:border-white hover:bg-white hover:text-[#111214]"
+                        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-emerald-400/35 bg-emerald-400/10 text-emerald-200 transition-colors hover:border-emerald-300 hover:bg-emerald-400 hover:text-[#060B0C]"
                       >
                         {callAudioPlaying ? <Pause size={16} /> : <Play size={16} />}
                       </button>
                     </div>
 
-                    {/* Monochrome Oscilloscope */}
+                    {/* Emerald Oscilloscope */}
                     <div className="mt-8 flex h-12 items-center gap-1" aria-hidden="true">
                       {OSCILLOSCOPE_BARS.map((h, idx) => (
                         <span
                           key={idx}
-                          className={`audio-wave-bar flex-1 ${
-                            idx % 3 === 0 ? 'bg-zinc-500' : 'bg-white'
+                          className={`audio-wave-bar flex-1 rounded-full ${
+                            idx % 3 === 0 ? 'bg-teal-400/75' : 'bg-white/90'
                           } ${callAudioPlaying ? '' : 'is-paused'}`}
                           style={{
                             height: `${h}%`,
@@ -514,7 +600,7 @@ export function DirectionHubPage({
         </div>
 
         {/* Band 3: Direction Cases — Editorial Passport Layout */}
-        <div id="direction-cases" className="relative overflow-hidden border-t border-black/12 py-20 sm:py-24">
+        <div id="direction-cases" className="relative scroll-mt-20 overflow-hidden border-t border-black/12 py-20 sm:py-24">
           <DirectionBackdropArt direction={direction} variant="cases" />
           <div className="relative z-[2] mx-auto max-w-[1320px] px-4 sm:px-8">
             <div className="flex flex-wrap items-end justify-between gap-4">
@@ -605,7 +691,7 @@ export function DirectionHubPage({
         </div>
 
         {/* Band 4: Direction FAQ Accordion — Minimal Hairline Dividers */}
-        <div id="direction-faq" className="relative overflow-hidden border-t border-black/12 py-20 sm:py-24">
+        <div id="direction-faq" className="relative scroll-mt-20 overflow-hidden border-t border-black/12 py-20 sm:py-24">
           <DirectionBackdropArt direction={direction} variant="faq" />
           <div className="relative z-[2] mx-auto grid max-w-[1320px] grid-cols-1 gap-10 px-4 sm:px-8 lg:grid-cols-12">
             <div className="lg:col-span-4">
@@ -651,17 +737,17 @@ export function DirectionHubPage({
         </div>
       </section>
 
-      {/* Section 3: 8-Step Swiss Numbered Table + Stack Triad on Deep Obsidian */}
+      {/* Section 3: 8-Step Numbered Process + Stack Triad */}
       <section
         id="direction-process"
-        className="pulse-dark-surface border-t border-white/10 text-white"
+        className={`${directionSurfaceClass} scroll-mt-20 border-t border-white/10 text-white`}
       >
         <div className="relative overflow-hidden pt-24 pb-20 sm:pt-28 sm:pb-24">
           <DirectionBackdropArt direction={direction} variant="process" />
           <div className="relative z-[2] mx-auto max-w-[1320px] px-4 sm:px-8">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="font-mono-tech text-xs uppercase tracking-[0.14em] text-zinc-400">
+              <p className={`font-mono-tech text-xs uppercase tracking-[0.14em] ${directionEyebrowTone}`}>
                 [ РЕГЛАМЕНТ РАБОТЫ ]
               </p>
               <h2 className="heading-editorial mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-5xl">

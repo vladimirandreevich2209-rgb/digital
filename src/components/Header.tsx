@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ORIENTIR_CONTACTS } from '../data/contacts';
 import { SiteDirectionView } from '../utils/directionRouting';
+import { BrandLogo } from './BrandLogo';
 
 interface HeaderProps {
   activeDirection: SiteDirectionView;
@@ -9,7 +10,10 @@ interface HeaderProps {
 
 const TRACKED_SECTION_IDS = ['cases', 'services', 'lead-form'] as const;
 
-export function Header({ activeDirection, onSelectDirection }: HeaderProps) {
+export function Header({
+  activeDirection,
+  onSelectDirection,
+}: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string>('top');
 
@@ -101,21 +105,27 @@ export function Header({ activeDirection, onSelectDirection }: HeaderProps) {
 
   return (
     <>
-      <header className="fixed top-0 inset-x-0 z-40 border-b border-white/10 bg-[#07090D]/94">
+      <header className="fixed top-0 inset-x-0 z-40 border-b border-white/[0.11] bg-[#07090E]/92 shadow-[0_12px_36px_-14px_rgba(0,0,0,0.78)]">
         <div className="mx-auto flex h-16 max-w-[1320px] items-center justify-between gap-8 px-4 sm:px-8">
-          {/* Zone 1: Clean Architectural Wordmark */}
+          {/* Zone 1: Vector Brand Mark + Single-Line Architectural Wordmark */}
           <a
             href="#top"
             onClick={(e) => {
               e.preventDefault();
               onSelectDirection('overview', 'top');
             }}
-            className="inline-flex shrink-0 items-center whitespace-nowrap font-display text-lg font-extrabold tracking-[-0.04em] text-white sm:text-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+            data-testid="header-brand-link"
+            className="group inline-flex shrink-0 items-center gap-2.5 whitespace-nowrap font-display text-lg font-extrabold tracking-[-0.04em] text-white sm:text-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
           >
-            {ORIENTIR_CONTACTS.brand}
+            <BrandLogo
+              size={28}
+              tone="dark"
+              className="transition-transform duration-300 group-hover:scale-105"
+            />
+            <span>{ORIENTIR_CONTACTS.brand}</span>
           </a>
 
-          {/* Zone 2: 4 Single-line Nav Links with Minimalist 4x4px Active Dot */}
+          {/* Zone 2: Single-line Nav Links with Subtle Pacific Horizon Underline */}
           <nav
             className="hidden items-center gap-8 md:flex"
             aria-label="Основная навигация"
@@ -128,15 +138,17 @@ export function Header({ activeDirection, onSelectDirection }: HeaderProps) {
                   e.preventDefault();
                   item.onClick();
                 }}
-                className={`relative flex flex-col items-center whitespace-nowrap shrink-0 py-1 text-[13.5px] font-medium transition-colors ${
+                className={`group/nav relative flex flex-col items-center whitespace-nowrap shrink-0 py-1.5 text-[13.5px] font-medium transition-colors ${
                   item.active ? 'text-white' : 'text-zinc-400 hover:text-white'
                 }`}
               >
                 <span>{item.label}</span>
                 <span
                   aria-hidden="true"
-                  className={`mt-0.5 h-1 w-1 rounded-full bg-white transition-opacity duration-300 ${
-                    item.active ? 'opacity-100' : 'opacity-0'
+                  className={`mt-0.5 h-[2px] w-full rounded-full bg-gradient-to-r from-[#38BDF8] to-[#14B8A6] transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] origin-center ${
+                    item.active
+                      ? 'scale-x-100 opacity-100'
+                      : 'scale-x-0 opacity-0 group-hover/nav:scale-x-75 group-hover/nav:opacity-70'
                   }`}
                 />
               </a>
@@ -151,7 +163,7 @@ export function Header({ activeDirection, onSelectDirection }: HeaderProps) {
                 e.preventDefault();
                 document.getElementById('lead-form')?.scrollIntoView({ behavior: 'smooth' });
               }}
-              className="group relative hidden h-9 items-center overflow-hidden rounded-lg bg-white px-4 text-[13px] font-semibold text-[#0E0E10] whitespace-nowrap shrink-0 sm:inline-flex"
+              className="group relative hidden h-9 items-center overflow-hidden rounded-xl bg-white px-4 text-[13px] font-semibold text-[#0E0E10] shadow-[0_0_0_1px_rgba(255,255,255,0.2)] whitespace-nowrap shrink-0 transition-colors hover:bg-[#E0F2FE] sm:inline-flex"
             >
               <span className="block transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-[140%]">
                 Обсудить проект
@@ -168,7 +180,7 @@ export function Header({ activeDirection, onSelectDirection }: HeaderProps) {
               onClick={() => setMenuOpen((prev) => !prev)}
               aria-expanded={menuOpen}
               aria-label={menuOpen ? 'Закрыть меню' : 'Открыть меню'}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-white/15 bg-white/5 text-white md:hidden"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 bg-white/5 text-white md:hidden"
             >
               {menuOpen ? (
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
@@ -209,7 +221,7 @@ export function Header({ activeDirection, onSelectDirection }: HeaderProps) {
             ))}
           </nav>
 
-          <div className="space-y-4">
+          <div className="space-y-3">
             <a
               href="#lead-form"
               onClick={(e) => {

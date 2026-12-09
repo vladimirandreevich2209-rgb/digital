@@ -28,7 +28,9 @@ test('prerendered HTML contains all services, flagship prices, diagnostic offer,
 
   // Free diagnostic & legal links & GK RF art 437 disclaimer
   assert.ok(html.includes('БЕСПЛАТНАЯ ДИАГНОСТИКА'));
-  assert.ok(html.includes('Получите 10-минутный видеоразбор вашего сайта, карт и рисков 152-ФЗ'));
+  assert.ok(
+    html.includes('Получите экспресс-карту роста: аудит сайта, конкурентов и 152-ФЗ')
+  );
   assert.ok(html.includes('href="/privacy"'));
   assert.ok(html.includes('href="/consent"'));
   assert.ok(html.includes('href="/marketing-consent"'));

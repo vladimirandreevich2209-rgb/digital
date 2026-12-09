@@ -1,5 +1,9 @@
-import { ArrowRight, ArrowUpRight, Check, ChevronDown } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Check, ChevronDown, FileDown } from 'lucide-react';
 import { useState } from 'react';
+import {
+  PDF_PRESENTATION_FILENAME,
+  PDF_PRESENTATION_URL,
+} from '../data/orientirData';
 import {
   FLAGSHIP_PACKAGES,
   FlagshipPackage,
@@ -38,11 +42,12 @@ export function ServicesPricingSection({
   };
 
   return (
-    <section
-      id="services"
-      aria-labelledby="services-section-heading"
-      className="pulse-dark-surface relative overflow-hidden border-t border-white/10 py-24 text-white sm:py-32"
-    >
+    <div className="pulse-stone-surface">
+      <section
+        id="services"
+        aria-labelledby="services-section-heading"
+        className="pulse-dark-surface relative scroll-mt-20 overflow-hidden rounded-t-[28px] border-t border-white/15 py-24 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] sm:rounded-t-[40px] sm:py-32"
+      >
       <div
         data-overview-anchor="services"
         aria-hidden="true"
@@ -68,11 +73,11 @@ export function ServicesPricingSection({
               {SERVICES_SECTION_META.subtitle}
             </p>
             {onSelectDirection && (
-              <div className="flex flex-wrap gap-5 pt-1 font-mono-tech text-xs text-zinc-400">
+              <div className="flex flex-wrap gap-x-5 gap-y-2 pt-1 font-mono-tech text-xs text-zinc-400">
                 <button
                   type="button"
                   onClick={() => onSelectDirection('sites')}
-                  className="inline-flex items-center gap-1 underline decoration-white/25 underline-offset-4 transition-colors hover:text-white cursor-pointer"
+                  className="inline-flex items-center gap-1 whitespace-nowrap underline decoration-white/25 underline-offset-4 transition-colors hover:text-white cursor-pointer"
                 >
                   <span>Стандарты 152-ФЗ (А/Б)</span>
                   <ArrowUpRight size={13} aria-hidden="true" />
@@ -80,11 +85,20 @@ export function ServicesPricingSection({
                 <button
                   type="button"
                   onClick={() => onSelectDirection('marketing')}
-                  className="inline-flex items-center gap-1 underline decoration-white/25 underline-offset-4 transition-colors hover:text-white cursor-pointer"
+                  className="inline-flex items-center gap-1 whitespace-nowrap underline decoration-white/25 underline-offset-4 transition-colors hover:text-white cursor-pointer"
                 >
                   <span>Матрица трафика ДВ</span>
                   <ArrowUpRight size={13} aria-hidden="true" />
                 </button>
+                <a
+                  href={PDF_PRESENTATION_URL}
+                  download={PDF_PRESENTATION_FILENAME}
+                  data-testid="services-download-pdf"
+                  className="inline-flex items-center gap-1.5 whitespace-nowrap text-[#7DD3FC] underline decoration-[#7DD3FC]/35 underline-offset-4 transition-colors hover:text-white"
+                >
+                  <FileDown size={13} aria-hidden="true" />
+                  <span>PDF-презентация</span>
+                </a>
               </div>
             )}
           </div>
@@ -92,7 +106,7 @@ export function ServicesPricingSection({
 
         <PulseEkgDivider tone="dark" label="ПУЛЬС ИНФРАСТРУКТУРЫ" className="mt-6" />
 
-        {/* Block A: 3 Flagship Packages (3 columns on desktop, vertical stack on mobile) */}
+        {/* Block A: 3 Sculpted Pacific Obsidian Flagship Cards */}
         <div
           data-testid="flagship-packages-grid"
           className="mt-14 grid grid-cols-1 gap-6 lg:grid-cols-3 lg:items-stretch"
@@ -103,16 +117,22 @@ export function ServicesPricingSection({
               <article
                 key={pkg.id}
                 data-package-card={pkg.id}
-                className={`relative flex flex-col justify-between p-7 sm:p-8 transition-colors ${
+                className={`relative flex flex-col justify-between overflow-hidden rounded-2xl p-7 sm:p-8 transition-all duration-300 ${
                   isFeatured
-                    ? 'border border-[#38BDF8]/70 bg-gradient-to-b from-[#131C2B] to-[#0D1119] shadow-[0_24px_60px_-24px_rgba(37,99,235,0.45)]'
-                    : 'border border-white/12 bg-[#10131A]/85 hover:border-white/25'
+                    ? 'obsidian-card-featured'
+                    : 'obsidian-card hover:-translate-y-0.5 hover:border-white/25'
                 }`}
               >
+                {isFeatured && (
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#2563EB] via-[#38BDF8] to-[#14B8A6]"
+                  />
+                )}
                 <div>
                   <div className="flex items-center justify-between gap-3">
                     <span className="font-mono-tech text-xs tracking-[0.12em] text-zinc-400 tabular-nums">
-                      [ {pkg.code} ]
+                      0{pkg.code.replace(/\D/g, '') || pkg.code}
                     </span>
                     {pkg.badge && (
                       <span className="font-mono-tech text-[11px] font-semibold tracking-[0.06em] text-[#7DD3FC] whitespace-nowrap">
@@ -127,7 +147,7 @@ export function ServicesPricingSection({
 
                   <p className="mt-3 text-sm leading-relaxed text-zinc-300">{pkg.caption}</p>
 
-                  <ul className="mt-6 space-y-3 border-t border-white/12 pt-5">
+                  <ul className="mt-6 space-y-3 border-t border-white/10 pt-5">
                     {pkg.bullets.map((bullet) => (
                       <li
                         key={bullet}
@@ -136,7 +156,7 @@ export function ServicesPricingSection({
                         <Check
                           size={15}
                           className={`mt-0.5 shrink-0 ${
-                            isFeatured ? 'text-[#38BDF8]' : 'text-zinc-400'
+                            isFeatured ? 'text-[#38BDF8]' : 'text-teal-400/80'
                           }`}
                           aria-hidden="true"
                         />
@@ -146,7 +166,7 @@ export function ServicesPricingSection({
                   </ul>
                 </div>
 
-                <div className="mt-8 border-t border-white/12 pt-6">
+                <div className="mt-8 border-t border-white/10 pt-6">
                   <div className="font-mono-tech text-xs text-zinc-400">
                     Срок: <span className="text-zinc-200">{pkg.timeline}</span>
                   </div>
@@ -161,10 +181,10 @@ export function ServicesPricingSection({
                     type="button"
                     data-testid={`cta-package-${pkg.id}`}
                     onClick={() => handleChoosePackage(pkg)}
-                    className={`group mt-5 flex min-h-[48px] w-full items-center justify-between px-5 py-3 text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                    className={`group mt-5 flex min-h-[48px] w-full items-center justify-between rounded-xl px-5 py-3 text-sm font-semibold whitespace-nowrap transition-all cursor-pointer ${
                       isFeatured
                         ? 'btn-pacific-cta btn-pulse-aura'
-                        : 'border border-white/25 bg-white text-[#111214] hover:border-[#38BDF8] hover:bg-[#2563EB] hover:text-white'
+                        : 'border border-white/20 bg-white text-[#111214] hover:border-[#38BDF8] hover:bg-[#38BDF8] hover:text-[#07090E]'
                     }`}
                   >
                     <KineticLabel>{pkg.ctaLabel}</KineticLabel>
@@ -191,21 +211,21 @@ export function ServicesPricingSection({
             </p>
           </div>
 
-          {/* Desktop 4-Column Table */}
-          <div className="mt-8 hidden overflow-hidden border-y border-white/14 md:block">
+          {/* Desktop 4-Column Sculpted Obsidian Ledger */}
+          <div className="obsidian-card mt-8 hidden overflow-hidden rounded-2xl md:block">
             <table className="w-full border-collapse text-left">
               <thead>
-                <tr className="border-b border-white/14 font-mono-tech text-[11px] uppercase tracking-[0.08em] text-zinc-400">
-                  <th scope="col" className="w-[26%] py-3.5 pr-4 font-semibold">
+                <tr className="border-b border-white/12 bg-white/[0.025] font-mono-tech text-[11px] uppercase tracking-[0.08em] text-zinc-400">
+                  <th scope="col" className="w-[26%] py-4 pl-6 pr-4 font-semibold">
                     Услуга
                   </th>
-                  <th scope="col" className="w-[42%] py-3.5 px-4 font-semibold">
+                  <th scope="col" className="w-[42%] py-4 px-4 font-semibold">
                     Что получает бизнес
                   </th>
-                  <th scope="col" className="w-[14%] py-3.5 px-4 font-semibold whitespace-nowrap">
+                  <th scope="col" className="w-[14%] py-4 px-4 font-semibold whitespace-nowrap">
                     Срок
                   </th>
-                  <th scope="col" className="w-[18%] py-3.5 pl-4 text-right font-semibold whitespace-nowrap">
+                  <th scope="col" className="w-[18%] py-4 pl-4 pr-6 text-right font-semibold whitespace-nowrap">
                     Стоимость
                   </th>
                 </tr>
@@ -216,7 +236,7 @@ export function ServicesPricingSection({
                     key={row.id}
                     className="group transition-colors hover:bg-white/[0.03]"
                   >
-                    <td className="py-5 pr-4 align-top">
+                    <td className="py-5 pl-6 pr-4 align-top">
                       <button
                         type="button"
                         onClick={() => handleChoosePointService(row)}
@@ -231,7 +251,7 @@ export function ServicesPricingSection({
                     <td className="py-5 px-4 align-top font-mono-tech text-xs text-zinc-300 whitespace-nowrap tabular-nums">
                       {row.timeline}
                     </td>
-                    <td className="py-5 pl-4 text-right align-top">
+                    <td className="py-5 pl-4 pr-6 text-right align-top">
                       <div className="font-display text-base font-extrabold text-white whitespace-nowrap tabular-nums">
                         {row.price}
                       </div>
@@ -303,5 +323,6 @@ export function ServicesPricingSection({
         </div>
       </div>
     </section>
+    </div>
   );
 }

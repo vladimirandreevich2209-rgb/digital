@@ -169,7 +169,7 @@ export function HeroSection({ onSelectDirection }: HeroSectionProps) {
       data-portal-state={launchingSide ?? 'idle'}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeaveSection}
-      className="pulse-hero-surface relative flex h-[100svh] min-h-[620px] max-h-[960px] w-full flex-col justify-between overflow-hidden pt-16 select-none"
+      className="pulse-hero-surface isolate relative flex h-[100svh] min-h-[620px] max-h-[960px] w-full flex-col justify-between overflow-hidden pt-16 select-none"
     >
       <div
         data-overview-anchor="hero-handoff"
@@ -211,24 +211,6 @@ export function HeroSection({ onSelectDirection }: HeroSectionProps) {
           stroke="rgba(255,255,255,0.06)"
           strokeWidth="0.8"
           strokeDasharray="1 10"
-        />
-        <line
-          x1="720"
-          y1="64"
-          x2="720"
-          y2="824"
-          stroke="rgba(255,255,255,0.06)"
-          strokeWidth="1"
-          strokeDasharray="2 8"
-        />
-        <line
-          x1="160"
-          y1="432"
-          x2="1280"
-          y2="432"
-          stroke="rgba(255,255,255,0.05)"
-          strokeWidth="1"
-          strokeDasharray="2 10"
         />
       </svg>
 

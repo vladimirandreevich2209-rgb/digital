@@ -6,7 +6,7 @@
     <link
       rel="icon"
       type="image/svg+xml"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230E0E10'/%3E%3Cpath d='M16 5l9 11-9 11-9-11z' fill='none' stroke='%2338BDF8' stroke-width='2.4'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%2314B8A6'/%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%228%22%20fill%3D%22%2307090E%22%2F%3E%3Cpath%20d%3D%22M6%207h20v3.8h-2.8V25l-3.4-2.2V13.6a3.8%203.8%200%200%200-7.6%200v9.2L8.8%2025V10.8H6V7z%22%20fill%3D%22%23F4F5F7%22%2F%3E%3Cpath%20d%3D%22M3.5%2017.5h4.2l1.6-4.5%202.1%207.2%201.7-2.7h3%22%20fill%3D%22none%22%20stroke%3D%22%2338BDF8%22%20stroke-width%3D%222.1%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2217.5%22%20r%3D%222.3%22%20fill%3D%22%2338BDF8%22%2F%3E%3C%2Fsvg%3E"
     />
     <title>ПУЛЬС (ООО «iPulse») — Сайты по 152-ФЗ, трафик и GEO/AEO | Находка · Владивосток · РФ</title>
     <meta
@@ -19,7 +19,7 @@
     />
     <meta
       property="og:description"
-      content="Инфраструктура, которая приводит клиентов и защищает бизнес от штрафов РКН. Бесплатный 10-минутный видеоразбор сайта, Яндекс Карт / 2ГИС и рисков 152-ФЗ."
+      content="Инфраструктура, которая приводит клиентов и защищает бизнес от штрафов РКН. Бесплатная экспресс-карта роста: аудит сайта, 2–3 конкурентов, Яндекс Карт / 2ГИС и рисков 152-ФЗ."
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -76,17 +76,63 @@
         }
       }
     </script>
+    <link rel="sitemap" type="application/xml" href="./sitemap.xml" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Почему статика быстрее и безопаснее WordPress или Tilda?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "В статике нет базы данных, админ-панели и десятков сторонних плагинов, через которые взламывают CMS. В отличие от конструкторов вроде Tilda, статика не подгружает зарубежные скрипты, загружается за 0.28 секунды на мобильной сети и полностью размещается на вашем российском хостинге."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Как работает коллтрекинг в Приморском крае?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Мы выделяем пул городских номеров +7 (423), которые переадресуют звонок в ваш отдел продаж с фиксацией точного объявления Директа, карточки 2ГИС или FarPost. Аудиозапись прикрепляется к карточке лида, а раз в неделю вы получаете сводку по пропущенным и потерянным диалогам."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Кто контролирует рекламные кабинеты и бюджеты?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Все рекламные кабинеты (Яндекс Директ, 2ГИС, FarPost, Авито) оформляются напрямую на вашу компанию и пополняются с вашего расчётного счёта. Полные доступы и закрывающие документы от площадок остаются у вас без агентских наценок."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Работаете ли вы с ООО по безналичному расчёту и ЭДО?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Да, работаем с ИП и ООО по официальному договору с выставлением счетов и обменом закрывающими актами через Диадок и СБИС. Все модули, сроки и стандарты 152-ФЗ фиксируются в смете."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Как быстро вносятся правки без админки?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Обновление цен, акций или кейсов занимает 1–2 часа в рабочем чате либо по договору сопровождения. Весь исходный код передаётся вам — сайт не привязан к закрытой проприетарной платформе."
+            }
+          }
+        ]
+      }
+    </script>
     <style>
       html, body { background-color: #07090D; color: #F4F5F7; margin: 0; }
       .pulse-hero-surface {
-        background-color: #07090D;
+        background-color: #07090E;
         background-image:
-          radial-gradient(52% 48% at 28% 48%, rgba(212, 188, 148, 0.085) 0%, transparent 72%),
-          radial-gradient(54% 50% at 72% 48%, rgba(56, 189, 248, 0.11) 0%, transparent 72%),
-          radial-gradient(72% 64% at 50% 46%, rgba(20, 184, 166, 0.06) 0%, rgba(13, 18, 30, 0.34) 48%, rgba(5, 6, 9, 0.94) 100%),
-          linear-gradient(to right, rgba(255, 255, 255, 0.024) 1px, transparent 1px),
-          linear-gradient(to bottom, rgba(255, 255, 255, 0.024) 1px, transparent 1px);
-        background-size: 100% 100%, 100% 100%, 100% 100%, 72px 72px, 72px 72px;
+          radial-gradient(54% 48% at 24% 46%, rgba(226, 212, 186, 0.08) 0%, transparent 72%),
+          radial-gradient(58% 52% at 76% 42%, rgba(56, 189, 248, 0.12) 0%, transparent 74%),
+          radial-gradient(76% 58% at 50% 92%, rgba(20, 184, 166, 0.065) 0%, rgba(10, 14, 24, 0.45) 52%, #050609 100%);
       }
       /* Локальные WOFF2 шрифты (152-ФЗ Zero-CDN, относительный путь для root и GitHub Pages subpath) */
       @font-face {
@@ -293,8 +339,6 @@
           <svg class="pointer-events-none absolute inset-0 z-0 h-full w-full opacity-[0.22]" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
             <circle cx="720" cy="450" r="245" fill="none" stroke="rgba(230,216,191,0.35)" stroke-width="1" stroke-dasharray="3 8"/>
             <circle cx="720" cy="450" r="336" fill="none" stroke="rgba(56,189,248,0.32)" stroke-width="1"/>
-            <line x1="720" y1="70" x2="720" y2="830" stroke="rgba(255,255,255,0.08)" stroke-width="1" stroke-dasharray="2 8"/>
-            <line x1="160" y1="450" x2="1280" y2="450" stroke="rgba(255,255,255,0.06)" stroke-width="1" stroke-dasharray="2 10"/>
           </svg>
           <div class="relative z-10 m-auto flex max-w-[1380px] flex-col items-center px-4 text-center">
             <div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-3 sm:gap-x-10 md:gap-x-14">

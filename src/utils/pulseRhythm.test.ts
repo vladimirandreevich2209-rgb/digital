@@ -2,11 +2,19 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   buildEkgWaveformPoints,
+  evaluateEkgSignal,
   evaluateSitePulseState,
   formatCaseSlashTags,
   getNextDirectionTransition,
   getStaggeredCaseLayout,
 } from './pulseRhythm';
+
+test('evaluateEkgSignal peaks at center R-spike and settles near zero away from packet', () => {
+  const peak = evaluateEkgSignal(0);
+  const flat = evaluateEkgSignal(0.35);
+  assert.ok(peak > 0.95);
+  assert.ok(Math.abs(flat) < 0.001);
+});
 
 test('evaluateSitePulseState interpolates Steel-Sky vs Emerald cleanly and peaks on heartbeat systole', () => {
   const sitesIdle = evaluateSitePulseState(0.9, 0.5, 'sites');

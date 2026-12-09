@@ -1,10 +1,16 @@
-import { ArrowRight, ArrowUp, ArrowUpRight, Check, Copy, Moon, Sun } from 'lucide-react';
+import { ArrowRight, ArrowUp, ArrowUpRight, Check, Copy, FileDown, Moon, Sun } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { ORIENTIR_CONTACTS } from '../data/orientirData';
+import {
+  ORIENTIR_CONTACTS,
+  PDF_PRESENTATION_FILENAME,
+  PDF_PRESENTATION_URL,
+} from '../data/orientirData';
 import { SiteDirectionView } from '../utils/directionRouting';
 import { getVladivostokWorkStatus, getZoneTimeInfo } from '../utils/footerTime';
+import { BrandLogo } from './BrandLogo';
 import type { LegalDocTab } from './ConfiguratorLeadSection';
 import { DirectionBackdropArt } from './DirectionBackdropArt';
+import { FooterPulseWave } from './FooterPulseWave';
 import { KineticLabel } from './KineticLabel';
 
 interface FooterProps {
@@ -23,9 +29,7 @@ export function Footer({
   const [now, setNow] = useState<Date>(() => new Date());
   const [copied, setCopied] = useState(false);
   const [ctaMessenger, setCtaMessenger] = useState<'telegram' | 'max'>('telegram');
-  const [spotlightActive, setSpotlightActive] = useState(false);
 
-  const wordmarkStageRef = useRef<HTMLDivElement | null>(null);
   const copyTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -89,23 +93,6 @@ export function Footer({
 
   const handleScrollTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const handleWordmarkPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    const el = wordmarkStageRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    el.style.setProperty('--mx', `${x}px`);
-    el.style.setProperty('--my', `${y}px`);
-    if (!spotlightActive) {
-      setSpotlightActive(true);
-    }
-  };
-
-  const handleWordmarkPointerLeave = () => {
-    setSpotlightActive(false);
   };
 
   const secondaryMessengerHref =
@@ -435,6 +422,15 @@ export function Footer({
                   >
                     Настройки Cookie
                   </button>
+                  <a
+                    href={PDF_PRESENTATION_URL}
+                    download={PDF_PRESENTATION_FILENAME}
+                    data-testid="footer-download-pdf"
+                    className="inline-flex w-fit items-center gap-1.5 text-sky-300 underline decoration-sky-300/30 underline-offset-4 transition-colors hover:text-white hover:decoration-white"
+                  >
+                    <FileDown size={13} aria-hidden="true" />
+                    <span>PDF-презентация (КП)</span>
+                  </a>
                 </nav>
               </div>
             </div>
@@ -461,80 +457,8 @@ export function Footer({
               </button>
             </div>
 
-            {/* Full-width Edge-to-Edge Interactive Flashlight SVG Wordmark */}
-            <div
-              ref={wordmarkStageRef}
-              data-testid="footer-monumental-brand"
-              data-spotlight={spotlightActive ? 'true' : 'false'}
-              onPointerMove={handleWordmarkPointerMove}
-              onPointerLeave={handleWordmarkPointerLeave}
-              className="footer-wordmark-stage relative w-full select-none overflow-hidden py-1"
-            >
-              {/* Base Layer: Dark Graphite Fill + Subtle Hairline Stroke */}
-              <svg
-                viewBox="0 0 1000 225"
-                width="100%"
-                preserveAspectRatio="none"
-                className="block h-auto w-full select-none"
-                role="img"
-                aria-label={ORIENTIR_CONTACTS.brand}
-              >
-                <text
-                  x="500"
-                  y="196"
-                  textAnchor="middle"
-                  textLength="996"
-                  lengthAdjust="spacing"
-                  fontFamily="var(--font-display)"
-                  fontWeight="800"
-                  fontSize="244"
-                  letterSpacing="-4"
-                  fill="#12151D"
-                  stroke="rgba(255,255,255,0.12)"
-                  strokeWidth="1.4"
-                >
-                  {ORIENTIR_CONTACTS.brand}
-                </text>
-              </svg>
-
-              {/* Flashlight Illumination Layer (Warm White + Emerald Gradient Masked to Cursor) */}
-              <svg
-                viewBox="0 0 1000 225"
-                width="100%"
-                preserveAspectRatio="none"
-                aria-hidden="true"
-                className="footer-wordmark-glow pointer-events-none absolute inset-0 block h-full w-full select-none"
-              >
-                <defs>
-                  <linearGradient id="pulseWordmarkGlowFill" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="rgba(255, 255, 255, 0.56)" />
-                    <stop offset="52%" stopColor="rgba(167, 243, 208, 0.44)" />
-                    <stop offset="100%" stopColor="rgba(52, 211, 153, 0.38)" />
-                  </linearGradient>
-                  <linearGradient id="pulseWordmarkGlowStroke" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stopColor="rgba(255, 255, 255, 0.92)" />
-                    <stop offset="55%" stopColor="rgba(110, 231, 183, 0.96)" />
-                    <stop offset="100%" stopColor="rgba(248, 250, 252, 0.9)" />
-                  </linearGradient>
-                </defs>
-                <text
-                  x="500"
-                  y="196"
-                  textAnchor="middle"
-                  textLength="996"
-                  lengthAdjust="spacing"
-                  fontFamily="var(--font-display)"
-                  fontWeight="800"
-                  fontSize="244"
-                  letterSpacing="-4"
-                  fill="url(#pulseWordmarkGlowFill)"
-                  stroke="url(#pulseWordmarkGlowStroke)"
-                  strokeWidth="2.2"
-                >
-                  {ORIENTIR_CONTACTS.brand}
-                </text>
-              </svg>
-            </div>
+            {/* Full-width Edge-to-Edge Animated Heartbeat / EKG Pulse Wave */}
+            <FooterPulseWave />
 
             <p
               data-testid="footer-offer-disclaimer"
@@ -544,10 +468,13 @@ export function Footer({
             </p>
 
             <div className="mt-5 flex flex-col items-start justify-between gap-3 border-t border-white/[0.08] pt-5 text-[11px] text-zinc-500 sm:flex-row sm:items-center">
-              <span>
-                © 2026 {ORIENTIR_CONTACTS.brand} · ООО «iPulse» · Договор с ИП и ООО · ЭДО (Диадок / СБИС)
-              </span>
-              <div className="flex flex-wrap items-center gap-2 font-mono-tech text-[10px] text-zinc-400">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <BrandLogo size={20} tone="dark" />
+                <span>
+                  © 2026 {ORIENTIR_CONTACTS.brand} · ООО «iPulse» · Договор с ИП и ООО · ЭДО (Диадок / СБИС)
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center gap-3 font-mono-tech text-[10px] text-zinc-400">
                 <span>Zero-CDN</span>
                 <span aria-hidden="true">·</span>
                 <span>Локальные шрифты</span>
