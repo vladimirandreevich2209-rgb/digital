@@ -269,6 +269,7 @@ export function ManifestoCasesSection({
             <p className="mt-3 text-xs leading-relaxed text-[#555861]">
               Шесть инженерных модулей: нажмите любую строку, чтобы перейти в нужный контур или прайс.
             </p>
+            <div aria-hidden="true" className="h-44 lg:hidden" />
           </div>
 
           <div

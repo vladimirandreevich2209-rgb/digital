@@ -122,8 +122,8 @@ export function OverviewParticleCanvas() {
       );
       const isMobile = width < 768;
       const baseRadius = isMobile
-        ? Math.min(112, width * 0.27)
-        : Math.min(220, width * 0.16);
+        ? Math.min(168, width * 0.4)
+        : Math.min(228, width * 0.165);
 
       const anchors: MeasuredOverviewAnchor[] = [];
       const bandZones: { top: number; bottom: number; tone: SurfaceTone }[] = [];
@@ -137,7 +137,9 @@ export function OverviewParticleCanvas() {
         const cappedStageH = Math.min(Math.max(280, hostRect.height), 840);
         const anchorScreenX =
           width * (isMobile ? spec.mobileXRatio : spec.desktopXRatio);
-        const anchorScreenY = hostRect.top + cappedStageH * spec.stageYRatio;
+        const stageRatio =
+          isMobile && variantRaw === 'capabilities' ? 0.31 : spec.stageYRatio;
+        const anchorScreenY = hostRect.top + cappedStageH * stageRatio;
 
         const readingCenterY =
           variantRaw === 'hero-handoff'
@@ -208,7 +210,7 @@ export function OverviewParticleCanvas() {
       const timeline = computeContinuousParticleTimeline(
         prefersReduced ? targetFocusDocY : currentFocusDocY,
         anchorDocYs,
-        0.2
+        0.14
       );
 
       const effectiveBurst = prefersReduced ? 0 : timeline.burst;
@@ -248,7 +250,7 @@ export function OverviewParticleCanvas() {
       const toPts = resolveAnchorPoints(toAnchor.variant, capEase);
 
       const isMobile = width < 768;
-      const alphaGlobal = (isMobile ? 0.54 : 1) * heroFade;
+      const alphaGlobal = (isMobile ? 0.96 : 1) * heroFade;
 
       const capSwitchBurst =
         (fromAnchor.variant === 'capabilities' || toAnchor.variant === 'capabilities') &&
@@ -315,9 +317,9 @@ export function OverviewParticleCanvas() {
           const facetScale =
             (p0.scale + (p1.scale - p0.scale) * effectiveT) *
             seed.size *
-            (0.84 + totalBurst * 0.5) *
+            (0.9 + totalBurst * 0.56) *
             persp;
-          const facetRadius = (isMobile ? 6.6 : 9.2) * facetScale;
+          const facetRadius = (isMobile ? 8.4 : 10.6) * facetScale;
           const rotZ =
             p0.rotZ + (p1.rotZ - p0.rotZ) * effectiveT + totalBurst * seed.spinZ;
           const pitchCos = Math.cos(totalBurst * seed.spinX + seed.shade * 0.5);
@@ -337,62 +339,80 @@ export function OverviewParticleCanvas() {
           ctx.closePath();
 
           if (tone === 'dark') {
-            const lum = Math.round(72 + seed.shade * 92);
-            ctx.fillStyle = `rgba(${lum}, ${lum + 14}, ${lum + 32}, ${(0.36 * finalAlpha).toFixed(3)})`;
-            ctx.strokeStyle = `rgba(203, 213, 225, ${(0.48 * finalAlpha).toFixed(3)})`;
+            const lum = Math.round(88 + seed.shade * 96);
+            ctx.fillStyle = `rgba(${lum}, ${lum + 16}, ${lum + 34}, ${(0.52 * finalAlpha).toFixed(3)})`;
+            ctx.strokeStyle = `rgba(226, 232, 240, ${(0.72 * finalAlpha).toFixed(3)})`;
           } else {
-            const lum = Math.round(45 + seed.shade * 68);
-            ctx.fillStyle = `rgba(${lum}, ${lum + 12}, ${lum + 26}, ${(0.12 * finalAlpha).toFixed(3)})`;
-            ctx.strokeStyle = `rgba(15, 23, 42, ${(0.25 * finalAlpha).toFixed(3)})`;
+            const lum = Math.round(28 + seed.shade * 52);
+            ctx.fillStyle = `rgba(${lum}, ${lum + 12}, ${lum + 26}, ${(0.28 * finalAlpha).toFixed(3)})`;
+            ctx.strokeStyle = `rgba(15, 23, 42, ${(0.56 * finalAlpha).toFixed(3)})`;
           }
 
           ctx.fill();
-          ctx.lineWidth = totalBurst < 0.25 ? 0.85 : 0.65;
+          ctx.lineWidth = totalBurst < 0.25 ? 1.1 : 0.82;
           ctx.stroke();
         } else {
-          // Luminous cosmic star node + tapered flow trail
-          const mktBoost = 0.82 + cfgMarketingShare * 0.36;
-          const dotRadius =
-            (isMobile ? 1.55 : 2.25) *
+          // Crisp crystalline diamond facet + bright cosmic core node + tapered flow trail
+          const mktBoost = 0.88 + cfgMarketingShare * 0.34;
+          const diamondRadius =
+            (isMobile ? 4.4 : 5.4) *
             seed.size *
             mktBoost *
-            (0.86 + totalBurst * 0.24) *
+            (0.88 + totalBurst * 0.32) *
+            persp;
+          const dotRadius =
+            (isMobile ? 2.1 : 2.55) *
+            seed.size *
+            mktBoost *
             persp;
 
           const primaryColor =
             tone === 'dark'
               ? seed.isCyan
-                ? `rgba(56, 189, 248, ${(0.84 * finalAlpha).toFixed(3)})`
-                : `rgba(52, 211, 153, ${(0.88 * finalAlpha).toFixed(3)})`
+                ? `rgba(56, 189, 248, ${(0.92 * finalAlpha).toFixed(3)})`
+                : `rgba(52, 211, 153, ${(0.92 * finalAlpha).toFixed(3)})`
               : seed.isCyan
-                ? `rgba(2, 132, 199, ${(0.5 * finalAlpha).toFixed(3)})`
-                : `rgba(13, 148, 136, ${(0.54 * finalAlpha).toFixed(3)})`;
+                ? `rgba(2, 132, 199, ${(0.82 * finalAlpha).toFixed(3)})`
+                : `rgba(13, 148, 136, ${(0.84 * finalAlpha).toFixed(3)})`;
 
-          if (seed.shade > 0.68) {
-            ctx.beginPath();
-            ctx.arc(sx, sy, dotRadius * 2.5, 0, Math.PI * 2);
-            ctx.fillStyle =
-              tone === 'dark'
-                ? `rgba(16, 185, 129, ${(0.18 * finalAlpha).toFixed(3)})`
-                : `rgba(13, 148, 136, ${(0.08 * finalAlpha).toFixed(3)})`;
-            ctx.fill();
-          }
+          const diamondFill =
+            tone === 'dark'
+              ? seed.isCyan
+                ? `rgba(56, 189, 248, ${(0.34 * finalAlpha).toFixed(3)})`
+                : `rgba(16, 185, 129, ${(0.36 * finalAlpha).toFixed(3)})`
+              : seed.isCyan
+                ? `rgba(2, 132, 199, ${(0.26 * finalAlpha).toFixed(3)})`
+                : `rgba(13, 148, 136, ${(0.28 * finalAlpha).toFixed(3)})`;
 
           if (totalBurst > 0.08) {
             const tx = Math.cos(swirlAngle + Math.PI * 0.42 * seed.swirlSign);
             const ty = Math.sin(swirlAngle + Math.PI * 0.42 * seed.swirlSign);
-            const tailLen = (6 + seed.scatterRadius * 13) * totalBurst;
+            const tailLen = (7 + seed.scatterRadius * 14) * totalBurst;
             ctx.beginPath();
             ctx.moveTo(sx, sy);
             ctx.lineTo(sx - tx * tailLen, sy - ty * tailLen);
             ctx.strokeStyle = primaryColor;
-            ctx.lineWidth = Math.max(0.85, dotRadius * 0.95);
+            ctx.lineWidth = Math.max(1.0, dotRadius * 0.85);
             ctx.lineCap = 'round';
             ctx.stroke();
           }
 
+          // Sharp 4-facet crystal diamond
+          const spinAng = p0.rotZ + (p1.rotZ - p0.rotZ) * effectiveT + totalBurst * seed.spinZ * 0.6;
           ctx.beginPath();
-          ctx.arc(sx, sy, dotRadius, 0, Math.PI * 2);
+          ctx.moveTo(sx + Math.cos(spinAng) * diamondRadius, sy + Math.sin(spinAng) * diamondRadius);
+          ctx.lineTo(sx + Math.cos(spinAng + 1.57) * diamondRadius * 0.65, sy + Math.sin(spinAng + 1.57) * diamondRadius * 0.65);
+          ctx.lineTo(sx - Math.cos(spinAng) * diamondRadius, sy - Math.sin(spinAng) * diamondRadius);
+          ctx.lineTo(sx - Math.cos(spinAng + 1.57) * diamondRadius * 0.65, sy - Math.sin(spinAng + 1.57) * diamondRadius * 0.65);
+          ctx.closePath();
+          ctx.fillStyle = diamondFill;
+          ctx.strokeStyle = primaryColor;
+          ctx.lineWidth = 0.95;
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(sx, sy, dotRadius * 0.62, 0, Math.PI * 2);
           ctx.fillStyle = primaryColor;
           ctx.fill();
         }
@@ -403,18 +423,19 @@ export function OverviewParticleCanvas() {
       const dt = Math.min(0.05, Math.max(0.004, (now - lastTime) / 1000));
       lastTime = now;
 
-      const dampScroll = 1 - Math.exp(-13.5 * dt);
-      const dampPtr = 1 - Math.exp(-9 * dt);
+      // Slower, weighty cinematic damping so disassembly & reassembly stay clearly visible
+      const dampScroll = 1 - Math.exp(-3.4 * dt);
+      const dampPtr = 1 - Math.exp(-4.2 * dt);
 
       currentFocusDocY += (targetFocusDocY - currentFocusDocY) * dampScroll;
       currentPtrX += (pointerNormX - currentPtrX) * dampPtr;
       currentPtrY += (pointerNormY - currentPtrY) * dampPtr;
 
       if (capMorphProgress < 1) {
-        capMorphProgress = Math.min(1, capMorphProgress + dt / 0.38);
+        capMorphProgress = Math.min(1, capMorphProgress + dt / 1.25);
       }
       if (cfgPulseProgress < 1) {
-        cfgPulseProgress = Math.min(1, cfgPulseProgress + dt / 0.44);
+        cfgPulseProgress = Math.min(1, cfgPulseProgress + dt / 1.25);
       }
 
       const scrollDiff = Math.abs(targetFocusDocY - currentFocusDocY);

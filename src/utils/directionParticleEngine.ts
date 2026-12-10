@@ -100,15 +100,15 @@ export const SEMANTIC_SHAPE_META: Record<
 };
 
 export const ANCHOR_LAYOUTS: Record<ParticleAnchorVariant, AnchorLayoutSpec> = {
-  hero: { variant: 'hero', tone: 'dark', desktopXRatio: 0.74, mobileXRatio: 0.56, stageYRatio: 0.44, scaleFactor: 1.05 },
-  packages: { variant: 'packages', tone: 'light', desktopXRatio: 0.78, mobileXRatio: 0.68, stageYRatio: 0.19, scaleFactor: 0.76 },
-  standards: { variant: 'standards', tone: 'light', desktopXRatio: 0.8, mobileXRatio: 0.7, stageYRatio: 0.19, scaleFactor: 0.76 },
-  cases: { variant: 'cases', tone: 'light', desktopXRatio: 0.78, mobileXRatio: 0.7, stageYRatio: 0.16, scaleFactor: 0.78 },
-  faq: { variant: 'faq', tone: 'light', desktopXRatio: 0.21, mobileXRatio: 0.68, stageYRatio: 0.57, scaleFactor: 0.78 },
-  process: { variant: 'process', tone: 'dark', desktopXRatio: 0.81, mobileXRatio: 0.7, stageYRatio: 0.15, scaleFactor: 0.78 },
-  stack: { variant: 'stack', tone: 'dark', desktopXRatio: 0.78, mobileXRatio: 0.68, stageYRatio: 0.24, scaleFactor: 0.78 },
-  lead: { variant: 'lead', tone: 'light', desktopXRatio: 0.26, mobileXRatio: 0.68, stageYRatio: 0.52, scaleFactor: 0.78 },
-  footer: { variant: 'footer', tone: 'dark', desktopXRatio: 0.64, mobileXRatio: 0.62, stageYRatio: 0.3, scaleFactor: 0.88 },
+  hero: { variant: 'hero', tone: 'dark', desktopXRatio: 0.74, mobileXRatio: 0.5, stageYRatio: 0.44, scaleFactor: 1.05 },
+  packages: { variant: 'packages', tone: 'light', desktopXRatio: 0.78, mobileXRatio: 0.52, stageYRatio: 0.19, scaleFactor: 0.8 },
+  standards: { variant: 'standards', tone: 'light', desktopXRatio: 0.8, mobileXRatio: 0.52, stageYRatio: 0.19, scaleFactor: 0.8 },
+  cases: { variant: 'cases', tone: 'light', desktopXRatio: 0.78, mobileXRatio: 0.52, stageYRatio: 0.16, scaleFactor: 0.8 },
+  faq: { variant: 'faq', tone: 'light', desktopXRatio: 0.21, mobileXRatio: 0.52, stageYRatio: 0.57, scaleFactor: 0.8 },
+  process: { variant: 'process', tone: 'dark', desktopXRatio: 0.81, mobileXRatio: 0.52, stageYRatio: 0.15, scaleFactor: 0.82 },
+  stack: { variant: 'stack', tone: 'dark', desktopXRatio: 0.78, mobileXRatio: 0.52, stageYRatio: 0.24, scaleFactor: 0.82 },
+  lead: { variant: 'lead', tone: 'light', desktopXRatio: 0.5, mobileXRatio: 0.5, stageYRatio: 0.14, scaleFactor: 0.62 },
+  footer: { variant: 'footer', tone: 'dark', desktopXRatio: 0.64, mobileXRatio: 0.5, stageYRatio: 0.3, scaleFactor: 0.88 },
 };
 
 function mulberry32(seed: number): () => number {

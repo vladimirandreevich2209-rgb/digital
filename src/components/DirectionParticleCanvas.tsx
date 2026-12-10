@@ -99,8 +99,8 @@ export function DirectionParticleCanvas({ direction }: DirectionParticleCanvasPr
       );
       const isMobile = width < 768;
       const baseRadius = isMobile
-        ? Math.min(115, width * 0.28)
-        : Math.min(225, width * 0.165);
+        ? Math.min(168, width * 0.4)
+        : Math.min(232, width * 0.17);
 
       const anchors: MeasuredAnchorRect[] = [];
       const bandZones: { top: number; bottom: number; tone: SurfaceTone }[] = [];
@@ -152,7 +152,7 @@ export function DirectionParticleCanvas({ direction }: DirectionParticleCanvasPr
       const timeline = computeContinuousParticleTimeline(
         prefersReduced ? targetFocusDocY : currentFocusDocY,
         anchorDocYs,
-        0.22
+        0.15
       );
 
       const effectiveBurst = prefersReduced ? 0 : timeline.burst;
@@ -167,9 +167,9 @@ export function DirectionParticleCanvas({ direction }: DirectionParticleCanvasPr
       const fromPts = shapeCache.get(fromAnchor.variant)!;
       const toPts = shapeCache.get(toAnchor.variant)!;
 
-      // Smoothly update anchor screen coordinates using live scroll delta vs target
+      // Full smartphone crispness + smooth desktop presence
       const isMobile = width < 768;
-      const alphaGlobal = isMobile ? 0.54 : 1;
+      const alphaGlobal = isMobile ? 0.96 : 1;
 
       const activeVariant = effectiveT < 0.5 ? fromAnchor.variant : toAnchor.variant;
       canvas.dataset.morphFrom = fromAnchor.variant;
@@ -231,7 +231,7 @@ export function DirectionParticleCanvas({ direction }: DirectionParticleCanvasPr
             seed.size *
             (0.84 + effectiveBurst * 0.52) *
             persp;
-          const facetRadius = (isMobile ? 6.8 : 9.4) * facetScale;
+          const facetRadius = (isMobile ? 8.6 : 10.6) * facetScale;
 
           // Tumble angle around triangle centroid
           const rotZ =
@@ -247,7 +247,7 @@ export function DirectionParticleCanvas({ direction }: DirectionParticleCanvasPr
           const v3y = sy + Math.sin(rotZ + 4.35) * facetRadius * 0.78 * pitchCos;
 
           const tone = resolveToneAtScreenY(sy, bandZones);
-          const depthAlpha = Math.min(1, Math.max(0.28, 0.56 + (sz / (baseScaleR + 1)) * 0.35));
+          const depthAlpha = Math.min(1, Math.max(0.38, 0.62 + (sz / (baseScaleR + 1)) * 0.35));
           const finalAlpha = depthAlpha * alphaGlobal;
 
           ctx.beginPath();
@@ -257,31 +257,31 @@ export function DirectionParticleCanvas({ direction }: DirectionParticleCanvasPr
           ctx.closePath();
 
           if (tone === 'dark') {
-            if (seed.isCyan && effectiveBurst > 0.08) {
-              ctx.fillStyle = `rgba(56, 189, 248, ${(0.24 * finalAlpha).toFixed(3)})`;
-              ctx.strokeStyle = `rgba(125, 211, 252, ${(0.52 * finalAlpha).toFixed(3)})`;
+            if (seed.isCyan) {
+              ctx.fillStyle = `rgba(56, 189, 248, ${(0.34 * finalAlpha).toFixed(3)})`;
+              ctx.strokeStyle = `rgba(125, 211, 252, ${(0.72 * finalAlpha).toFixed(3)})`;
             } else {
-              const lum = Math.round(68 + seed.shade * 96);
-              ctx.fillStyle = `rgba(${lum}, ${lum + 14}, ${lum + 30}, ${(0.34 * finalAlpha).toFixed(3)})`;
-              ctx.strokeStyle = `rgba(203, 213, 225, ${(0.44 * finalAlpha).toFixed(3)})`;
+              const lum = Math.round(86 + seed.shade * 96);
+              ctx.fillStyle = `rgba(${lum}, ${lum + 14}, ${lum + 30}, ${(0.48 * finalAlpha).toFixed(3)})`;
+              ctx.strokeStyle = `rgba(226, 232, 240, ${(0.68 * finalAlpha).toFixed(3)})`;
             }
           } else {
-            if (seed.isCyan && effectiveBurst > 0.08) {
-              ctx.fillStyle = `rgba(37, 99, 235, ${(0.18 * finalAlpha).toFixed(3)})`;
-              ctx.strokeStyle = `rgba(37, 99, 235, ${(0.38 * finalAlpha).toFixed(3)})`;
+            if (seed.isCyan) {
+              ctx.fillStyle = `rgba(37, 99, 235, ${(0.26 * finalAlpha).toFixed(3)})`;
+              ctx.strokeStyle = `rgba(2, 132, 199, ${(0.64 * finalAlpha).toFixed(3)})`;
             } else {
-              const lum = Math.round(45 + seed.shade * 70);
-              ctx.fillStyle = `rgba(${lum}, ${lum + 12}, ${lum + 26}, ${(0.21 * finalAlpha).toFixed(3)})`;
-              ctx.strokeStyle = `rgba(15, 23, 42, ${(0.38 * finalAlpha).toFixed(3)})`;
+              const lum = Math.round(30 + seed.shade * 56);
+              ctx.fillStyle = `rgba(${lum}, ${lum + 12}, ${lum + 26}, ${(0.28 * finalAlpha).toFixed(3)})`;
+              ctx.strokeStyle = `rgba(15, 23, 42, ${(0.56 * finalAlpha).toFixed(3)})`;
             }
           }
 
           ctx.fill();
-          ctx.lineWidth = effectiveBurst < 0.25 ? 0.85 : 0.65;
+          ctx.lineWidth = effectiveBurst < 0.25 ? 1.1 : 0.82;
           ctx.stroke();
         }
       } else {
-        // MARKETING: 230 Cosmic spiral/orbit starlight particles + tapered velocity comet streaks
+        // MARKETING: 230 Crisp cosmic crystal diamonds & starlight particles
         for (let i = 0; i < count; i++) {
           const seed = seeds[i];
           const p0 = fromPts[i];
@@ -311,53 +311,66 @@ export function DirectionParticleCanvas({ direction }: DirectionParticleCanvasPr
           if (sx < -60 || sx > width + 60 || sy < -60 || sy > height + 60) continue;
 
           const persp = 680 / Math.max(220, 680 - sz);
-          const dotRadius =
-            (isMobile ? 1.5 : 2.15) *
+          const diamondRadius =
+            (isMobile ? 4.3 : 5.2) *
             seed.size *
-            (0.85 + effectiveBurst * 0.25) *
+            (0.9 + effectiveBurst * 0.3) *
+            persp;
+          const dotRadius =
+            (isMobile ? 2.1 : 2.5) *
+            seed.size *
+            (0.88 + effectiveBurst * 0.25) *
             persp;
           const tone = resolveToneAtScreenY(sy, bandZones);
-          const depthAlpha = Math.min(1, Math.max(0.28, 0.54 + (sz / (baseScaleR + 1)) * 0.35));
+          const depthAlpha = Math.min(1, Math.max(0.36, 0.6 + (sz / (baseScaleR + 1)) * 0.35));
           const finalAlpha = depthAlpha * alphaGlobal;
 
           const primaryColor =
             tone === 'dark'
               ? seed.isCyan
-                ? `rgba(56, 189, 248, ${(0.78 * finalAlpha).toFixed(3)})`
-                : `rgba(52, 211, 153, ${(0.82 * finalAlpha).toFixed(3)})`
+                ? `rgba(56, 189, 248, ${(0.9 * finalAlpha).toFixed(3)})`
+                : `rgba(52, 211, 153, ${(0.92 * finalAlpha).toFixed(3)})`
               : seed.isCyan
-                ? `rgba(2, 132, 199, ${(0.68 * finalAlpha).toFixed(3)})`
-                : `rgba(13, 148, 136, ${(0.72 * finalAlpha).toFixed(3)})`;
+                ? `rgba(2, 132, 199, ${(0.82 * finalAlpha).toFixed(3)})`
+                : `rgba(13, 148, 136, ${(0.86 * finalAlpha).toFixed(3)})`;
 
-          // Soft halo aura on bright cosmic nodes
-          if (seed.shade > 0.72) {
-            ctx.beginPath();
-            ctx.arc(sx, sy, dotRadius * 2.6, 0, Math.PI * 2);
-            ctx.fillStyle =
-              tone === 'dark'
-                ? seed.isCyan
-                  ? `rgba(56, 189, 248, ${(0.14 * finalAlpha).toFixed(3)})`
-                  : `rgba(16, 185, 129, ${(0.16 * finalAlpha).toFixed(3)})`
-                : `rgba(13, 148, 136, ${(0.1 * finalAlpha).toFixed(3)})`;
-            ctx.fill();
-          }
+          const crystalFill =
+            tone === 'dark'
+              ? seed.isCyan
+                ? `rgba(56, 189, 248, ${(0.32 * finalAlpha).toFixed(3)})`
+                : `rgba(16, 185, 129, ${(0.34 * finalAlpha).toFixed(3)})`
+              : seed.isCyan
+                ? `rgba(2, 132, 199, ${(0.24 * finalAlpha).toFixed(3)})`
+                : `rgba(13, 148, 136, ${(0.26 * finalAlpha).toFixed(3)})`;
 
-          // Micro-comet velocity streak when flowing between bands
           if (effectiveBurst > 0.08) {
             const tx = Math.cos(swirlAngle + Math.PI * 0.42 * seed.swirlSign);
             const ty = Math.sin(swirlAngle + Math.PI * 0.42 * seed.swirlSign);
-            const tailLen = (6 + seed.scatterRadius * 14) * effectiveBurst;
+            const tailLen = (7 + seed.scatterRadius * 14) * effectiveBurst;
             ctx.beginPath();
             ctx.moveTo(sx, sy);
             ctx.lineTo(sx - tx * tailLen, sy - ty * tailLen);
             ctx.strokeStyle = primaryColor;
-            ctx.lineWidth = Math.max(0.8, dotRadius * 0.95);
+            ctx.lineWidth = Math.max(1.0, dotRadius * 0.85);
             ctx.lineCap = 'round';
             ctx.stroke();
           }
 
+          const spinAng = effectiveBurst * seed.spinZ * 0.6 + seed.shade * 1.5;
           ctx.beginPath();
-          ctx.arc(sx, sy, dotRadius, 0, Math.PI * 2);
+          ctx.moveTo(sx + Math.cos(spinAng) * diamondRadius, sy + Math.sin(spinAng) * diamondRadius);
+          ctx.lineTo(sx + Math.cos(spinAng + 1.57) * diamondRadius * 0.65, sy + Math.sin(spinAng + 1.57) * diamondRadius * 0.65);
+          ctx.lineTo(sx - Math.cos(spinAng) * diamondRadius, sy - Math.sin(spinAng) * diamondRadius);
+          ctx.lineTo(sx - Math.cos(spinAng + 1.57) * diamondRadius * 0.65, sy - Math.sin(spinAng + 1.57) * diamondRadius * 0.65);
+          ctx.closePath();
+          ctx.fillStyle = crystalFill;
+          ctx.strokeStyle = primaryColor;
+          ctx.lineWidth = 0.95;
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(sx, sy, dotRadius * 0.6, 0, Math.PI * 2);
           ctx.fillStyle = primaryColor;
           ctx.fill();
         }
@@ -368,8 +381,8 @@ export function DirectionParticleCanvas({ direction }: DirectionParticleCanvasPr
       const dt = Math.min(0.05, Math.max(0.004, (now - lastTime) / 1000));
       lastTime = now;
 
-      const dampScroll = 1 - Math.exp(-13.5 * dt);
-      const dampPtr = 1 - Math.exp(-9 * dt);
+      const dampScroll = 1 - Math.exp(-3.4 * dt);
+      const dampPtr = 1 - Math.exp(-4.2 * dt);
 
       currentFocusDocY += (targetFocusDocY - currentFocusDocY) * dampScroll;
       currentPtrX += (pointerNormX - currentPtrX) * dampPtr;
